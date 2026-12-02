@@ -1,9 +1,5 @@
-import { clipPanelSm } from '@/Components/PendigiUI';
 import { Link } from '@inertiajs/react';
 import { ReactNode } from 'react';
-
-const ACCENT = '#a8265c';
-const BORDER_SOFT = '#e3c7d2';
 
 export interface ItemPustaka {
     riwayat_id?: number;
@@ -41,34 +37,15 @@ export default function KartuPustaka({
     ringkas?: boolean;
     children?: ReactNode;
 }) {
-    const lebar = ringkas ? 'h-14 w-11' : 'h-20 w-16';
-
     return (
-        <div
-            className="flex items-center gap-3 bg-white p-3 shadow-sm transition hover:shadow-md"
-            style={{ ...clipPanelSm, border: `1px solid ${BORDER_SOFT}` }}
-        >
-            <Link href={tujuan(item)} className="flex min-w-0 flex-1 items-center gap-3">
-                <div className={`${lebar} shrink-0 overflow-hidden bg-[#faf7f8]`} style={{ border: `1px solid ${BORDER_SOFT}` }}>
-                    {item.gambar ? (
-                        <img src={`/storage/${item.gambar}`} alt="" className="h-full w-full object-cover" />
-                    ) : (
-                        <div className="flex h-full items-center justify-center font-mono text-[8px] text-gray-300">NO IMG</div>
-                    )}
-                </div>
-                <div className="min-w-0">
-                    <p className="font-mono text-[10px] tracking-wider" style={{ color: ACCENT }}>
-                        {item.jenis === 'cerita'
-                            ? item.bab
-                                ? `LANJUT · BAB ${item.bab.nomor_bab}`
-                                : 'FIKSI'
-                            : 'ARTIKEL'}
-                    </p>
-                    <p className={`${ringkas ? 'line-clamp-2 text-xs' : 'line-clamp-2 text-sm'} font-semibold text-gray-800`}>{item.judul}</p>
-                    {!ringkas && item.jenis === 'cerita' && item.bab && (
-                        <p className="line-clamp-1 text-xs text-gray-500">{item.bab.judul_bab}</p>
-                    )}
-                    <p className="mt-0.5 font-mono text-[10px] text-gray-400">{waktuRelatif(item.waktu)}</p>
+        <div className={`pd-kp ${item.jenis}${ringkas ? ' ringkas' : ''}`}>
+            <Link href={tujuan(item)} className="tuju">
+                <div className="cov">{item.gambar ? <img src={`/storage/${item.gambar}`} alt="" /> : <span>Tanpa gambar</span>}</div>
+                <div style={{ minWidth: 0 }}>
+                    <p className="jenis">{item.jenis === 'cerita' ? (item.bab ? `Lanjut · Bab ${item.bab.nomor_bab}` : 'Fiksi') : 'Artikel'}</p>
+                    <p className="jdl">{item.judul}</p>
+                    {!ringkas && item.jenis === 'cerita' && item.bab && <p className="sub">{item.bab.judul_bab}</p>}
+                    <p className="wkt">{waktuRelatif(item.waktu)}</p>
                 </div>
             </Link>
             {children}

@@ -1,4 +1,4 @@
-import { Button, Field, inputClass, inputStyle, Panel, SavedMark } from '@/Components/PendigiUI';
+import { Medan, PanelForm, Tersimpan } from '@/Components/Formulir';
 import { useForm } from '@inertiajs/react';
 import { FormEventHandler, useRef } from 'react';
 
@@ -32,9 +32,9 @@ export default function UpdatePasswordForm() {
     };
 
     return (
-        <Panel title="GANTI PASSWORD" description="Pakai password yang panjang dan sulit ditebak supaya akunmu aman.">
-            <form onSubmit={updatePassword} className="flex flex-col gap-5">
-                <Field label="Password Saat Ini" htmlFor="current_password" error={errors.current_password}>
+        <PanelForm judul="Ganti password" keterangan="Pakai password yang panjang dan sulit ditebak supaya akunmu aman.">
+            <form onSubmit={updatePassword} className="pd-formkol">
+                <Medan label="Password saat ini" htmlFor="current_password" galat={errors.current_password}>
                     <input
                         id="current_password"
                         ref={currentPasswordInput}
@@ -42,12 +42,11 @@ export default function UpdatePasswordForm() {
                         value={data.current_password}
                         onChange={(e) => setData('current_password', e.target.value)}
                         autoComplete="current-password"
-                        className={inputClass}
-                        style={inputStyle}
+                        className="pd-input"
                     />
-                </Field>
+                </Medan>
 
-                <Field label="Password Baru" htmlFor="password" error={errors.password}>
+                <Medan label="Password baru" htmlFor="password" galat={errors.password}>
                     <input
                         id="password"
                         ref={passwordInput}
@@ -55,30 +54,28 @@ export default function UpdatePasswordForm() {
                         value={data.password}
                         onChange={(e) => setData('password', e.target.value)}
                         autoComplete="new-password"
-                        className={inputClass}
-                        style={inputStyle}
+                        className="pd-input"
                     />
-                </Field>
+                </Medan>
 
-                <Field label="Konfirmasi Password Baru" htmlFor="password_confirmation" error={errors.password_confirmation}>
+                <Medan label="Konfirmasi password baru" htmlFor="password_confirmation" galat={errors.password_confirmation}>
                     <input
                         id="password_confirmation"
                         type="password"
                         value={data.password_confirmation}
                         onChange={(e) => setData('password_confirmation', e.target.value)}
                         autoComplete="new-password"
-                        className={inputClass}
-                        style={inputStyle}
+                        className="pd-input"
                     />
-                </Field>
+                </Medan>
 
-                <div className="flex items-center gap-4">
-                    <Button type="submit" disabled={processing}>
-                        SIMPAN
-                    </Button>
-                    <SavedMark show={recentlySuccessful} />
+                <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                    <button type="submit" disabled={processing} className="pd-btn solid" style={{ padding: '8px 20px' }}>
+                        Simpan
+                    </button>
+                    <Tersimpan tampil={recentlySuccessful} />
                 </div>
             </form>
-        </Panel>
+        </PanelForm>
     );
 }

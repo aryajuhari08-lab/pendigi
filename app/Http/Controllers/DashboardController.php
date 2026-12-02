@@ -7,6 +7,7 @@ use App\Models\Bab;
 use App\Models\Cerita;
 use App\Models\Kategori;
 use App\Models\Komentar;
+use App\Models\PengajuanPublisher;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -89,6 +90,7 @@ class DashboardController extends Controller
                 'menungguModerasiKomentar' => Komentar::where('status', 'pending')->count(),
                 'menungguModerasiCerita' => Cerita::where('status', 'pending_review')->count(),
                 'menungguModerasiBab' => Bab::where('status', 'pending_review')->count(),
+                'menungguPengajuan' => PengajuanPublisher::where('status', 'pending')->count(),
                 'totalUser' => User::count(),
             ],
             'artikelPerKategori' => $artikelPerKategori,

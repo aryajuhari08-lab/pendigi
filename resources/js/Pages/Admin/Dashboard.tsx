@@ -1,7 +1,7 @@
-import { BarChartHorizontal, BarChartVertical, labelBulan } from '@/Components/Charts';
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { BarChartHorizontal, BarChartVertical, DaftarPopuler, labelBulan } from '@/Components/Charts';
+import PendigiLayout from '@/Layouts/PendigiLayout';
 import { Head, Link } from '@inertiajs/react';
-import { ReactNode } from 'react';
+import { CSSProperties, ReactNode } from 'react';
 
 interface BulanStat {
     bulan: string;
@@ -15,6 +15,7 @@ interface DashboardProps {
         menungguModerasiKomentar: number;
         menungguModerasiCerita?: number;
         menungguModerasiBab?: number;
+        menungguPengajuan?: number;
         totalUser: number;
     };
     artikelPerKategori: { nama: string; jumlah: number }[];
@@ -27,101 +28,40 @@ interface DashboardProps {
     ceritaPerGenre: { genre: string; jumlah: number }[];
 }
 
-function PanelGrafik({
+const warna = (c: string) => ({ '--c': c }) as CSSProperties;
+
+function Panel({
     judul,
-    subjudul,
-    className = '',
+    keterangan,
+    c,
     children,
 }: {
     judul: string;
-    subjudul?: string;
-    className?: string;
+    keterangan: string;
+    c?: string;
     children: ReactNode;
 }) {
     return (
-        <div className={`rounded-xl border border-slate-200/80 bg-white p-6 shadow-xs ${className}`}>
-            <div className="mb-5">
-                <h3 className="text-sm font-semibold tracking-tight text-slate-900">{judul}</h3>
-                {subjudul && <p className="mt-0.5 text-xs text-slate-500">{subjudul}</p>}
-            </div>
+        <div className="pd-panel" style={c ? warna(c) : undefined}>
+            <div className="pd-kick" />
+            <h2>{judul}</h2>
+            <div className="pd-hint">{keterangan}</div>
             {children}
         </div>
     );
 }
 
-function StatItem({
-    label,
-    value,
-    badge,
-    highlight = false,
-}: {
-    label: string;
-    value: number;
-    badge?: string;
-    highlight?: boolean;
-}) {
+const Kosong = () => <p className="pd-kosong">Belum ada data untuk ditampilkan.</p>;
+
+function Angka({ label, nilai, catatan }: { label: string; nilai: number; catatan: string }) {
     return (
-        <div className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-xs transition-all hover:border-slate-300">
-            <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">{label}</span>
-                {badge && (
-                    <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700">
-                        {badge}
-                    </span>
-                )}
-            </div>
-            <p className={`mt-3 text-3xl font-bold tracking-tight ${highlight ? 'text-[#a8265c]' : 'text-slate-900'}`}>
-                {value.toLocaleString('id-ID')}
-            </p>
+        <div className="pd-fig">
+            <div className="l">{label}</div>
+            <div className="v">{nilai.toLocaleString('id-ID')}</div>
+            <div className="d">{catatan}</div>
         </div>
     );
 }
-
-function ActionCard({
-    href,
-    judul,
-    deskripsi,
-    badgeCount,
-}: {
-    href: string;
-    judul: string;
-    deskripsi: string;
-    badgeCount?: number;
-}) {
-    return (
-        <Link
-            href={href}
-            className="group relative flex flex-col justify-between rounded-xl border border-slate-200/80 bg-white p-5 shadow-xs transition-all hover:border-slate-300 hover:shadow-sm"
-        >
-            <div>
-                <div className="flex items-center justify-between gap-2">
-                    <h4 className="text-sm font-semibold text-slate-900 group-hover:text-[#a8265c]">
-                        {judul}
-                    </h4>
-                    {badgeCount !== undefined && badgeCount > 0 && (
-                        <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-amber-100 px-1.5 text-xs font-semibold text-amber-800">
-                            {badgeCount}
-                        </span>
-                    )}
-                </div>
-                <p className="mt-1.5 text-xs text-slate-500 leading-relaxed">{deskripsi}</p>
-            </div>
-            <div className="mt-4 flex items-center text-xs font-medium text-slate-400 group-hover:text-[#a8265c]">
-                <span>Kelola</span>
-                <svg
-                    className="ml-1 h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-            </div>
-        </Link>
-    );
-}
-
-const Kosong = () => <p className="py-4 text-xs text-slate-400">Belum ada data untuk ditampilkan.</p>;
 
 export default function Dashboard({
     ringkasan,
@@ -134,234 +74,198 @@ export default function Dashboard({
     ceritaTerpopuler,
     ceritaPerGenre,
 }: DashboardProps) {
-    const roleLabel: Record<string, string> = { admin: 'Administrator', publisher: 'Penulis / Publisher', reader: 'Pembaca' };
-    const statusLabel: Record<string, string> = { approved: 'Disetujui', pending: 'Menunggu', rejected: 'Ditolak' };
+    const roleLabel: Record<string, string> = { admin: 'Admin', publisher: 'Publisher', reader: 'Reader' };
 
-    const perBulan = (data: BulanStat[]) => data.map((d) => ({ label: labelBulan(d.bulan), value: d.jumlah }));
+    // Bulan pertama dan setiap Januari diberi tahun supaya pergantian tahun tidak membingungkan.
+    const perBulan = (data: BulanStat[]) =>
+        data.map((d, i) => ({
+            label: labelBulan(d.bulan, i === 0 || d.bulan.endsWith('-01')),
+            value: d.jumlah,
+        }));
     const adaData = (data: BulanStat[]) => data.some((d) => d.jumlah > 0);
 
-    const menungguArtikel = ringkasan.menungguModerasiArtikel ?? 0;
-    const menungguKomentar = ringkasan.menungguModerasiKomentar ?? 0;
-    const menungguCerita = ringkasan.menungguModerasiCerita ?? 0;
-    const menungguBab = ringkasan.menungguModerasiBab ?? 0;
+    // Antrean moderasi: semua yang menunggu keputusan admin
+    const antrean = [
+        { satuan: 'artikel', jumlah: ringkasan.menungguModerasiArtikel ?? 0, href: route('admin.moderasi.artikel') },
+        { satuan: 'komentar', jumlah: ringkasan.menungguModerasiKomentar ?? 0, href: route('admin.moderasi.komentar') },
+        { satuan: 'cerita', jumlah: ringkasan.menungguModerasiCerita ?? 0, href: route('admin.moderasi.cerita') },
+        { satuan: 'bab', jumlah: ringkasan.menungguModerasiBab ?? 0, href: route('admin.moderasi.bab') },
+        { satuan: 'pengajuan publisher', jumlah: ringkasan.menungguPengajuan ?? 0, href: route('admin.pengajuan.index') },
+    ];
+    const jumlahDi = (satuan: string) => antrean.find((a) => a.satuan === satuan)?.jumlah ?? 0;
+    const menunggu = antrean.filter((a) => a.jumlah > 0);
+    const totalMenunggu = menunggu.reduce((n, a) => n + a.jumlah, 0);
+    const pertama = menunggu[0];
+
+    const tanggal = new Date().toLocaleDateString('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    });
+
+    const statusKomentar = [
+        { label: 'Disetujui', kunci: 'approved', warna: 'var(--teal)' },
+        { label: 'Menunggu', kunci: 'pending', warna: 'var(--ochre)' },
+        { label: 'Ditolak', kunci: 'rejected', warna: undefined },
+    ];
 
     return (
-        <AuthenticatedLayout
-            header={
-                <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <h2 className="text-xl font-bold tracking-tight text-slate-900">Dashboard Panel Moderasi</h2>
-                        <p className="text-xs text-slate-500">Ikhtisar statistik publikasi, pengguna, dan antrean moderasi platform Pendigi.</p>
-                    </div>
-                </div>
-            }
-        >
+        <PendigiLayout>
             <Head title="Dashboard Admin - Pendigi" />
 
-            <div className="py-8 bg-slate-50/50 min-h-[calc(100vh-65px)]">
-                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
-
-                    {/* Ringkasan Metrics */}
-                    <section>
-                        <div className="mb-3 flex items-center justify-between">
-                            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                                Ringkasan Konten & Pengguna
-                            </h3>
-                        </div>
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                            <StatItem
-                                label="Total Artikel Published"
-                                value={ringkasan.totalArtikel}
-                                highlight
-                            />
-                            <StatItem
-                                label="Artikel Menunggu Moderasi"
-                                value={menungguArtikel}
-                                badge={menungguArtikel > 0 ? 'Perlu Ditinjau' : undefined}
-                            />
-                            <StatItem
-                                label="Komentar Menunggu Moderasi"
-                                value={menungguKomentar}
-                                badge={menungguKomentar > 0 ? 'Perlu Ditinjau' : undefined}
-                            />
-                            <StatItem
-                                label="Total Pengguna Terdaftar"
-                                value={ringkasan.totalUser}
-                            />
-                        </div>
-                    </section>
-
-                    {/* Quick Access / Management Navigation */}
-                    <section>
-                        <div className="mb-3">
-                            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                                Pintasan Navigasi & Moderasi
-                            </h3>
-                        </div>
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                            <ActionCard
-                                href={route('admin.moderasi.artikel')}
-                                judul="Moderasi Artikel"
-                                deskripsi="Tinjau dan setujui naskah artikel dari publisher."
-                                badgeCount={menungguArtikel}
-                            />
-                            <ActionCard
-                                href={route('admin.moderasi.komentar')}
-                                judul="Moderasi Komentar"
-                                deskripsi="Filter dan kelola tanggapan pembaca."
-                                badgeCount={menungguKomentar}
-                            />
-                            <ActionCard
-                                href={route('admin.moderasi.cerita')}
-                                judul="Moderasi Fiksi & Cerita"
-                                deskripsi="Pemeriksaan karya fiksi yang diajukan."
-                                badgeCount={menungguCerita}
-                            />
-                            <ActionCard
-                                href={route('admin.moderasi.bab')}
-                                judul="Moderasi Bab Cerita"
-                                deskripsi="Validasi bab lanjutan dari penulis."
-                                badgeCount={menungguBab}
-                            />
-                            <ActionCard
-                                href={route('admin.kategori.index')}
-                                judul="Manajemen Kategori"
-                                deskripsi="Atur struktur dan hierarki taksonomi artikel."
-                            />
-                            <ActionCard
-                                href={route('admin.users.index')}
-                                judul="Manajemen Pengguna"
-                                deskripsi="Kelola akun, hak akses, dan verifikasi profil."
-                            />
-                            <ActionCard
-                                href={route('admin.banner.index')}
-                                judul="Kelola Banner"
-                                deskripsi="Atur banner pengumuman dan promosi utama."
-                            />
-                            <ActionCard
-                                href={route('admin.pengajuan.index')}
-                                judul="Pengajuan Publisher"
-                                deskripsi="Verifikasi permohonan akun penulis baru."
-                            />
-                        </div>
-                    </section>
-
-                    {/* Analytics / Charts Grid */}
-                    <section className="space-y-6">
-                        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                            <PanelGrafik
-                                judul="Tren Publikasi Artikel"
-                                subjudul="Jumlah artikel dipublikasikan dalam 6 bulan terakhir"
-                                className="lg:col-span-2"
-                            >
-                                {adaData(artikelPerBulan) ? <BarChartVertical data={perBulan(artikelPerBulan)} /> : <Kosong />}
-                            </PanelGrafik>
-
-                            <PanelGrafik
-                                judul="Distribui Pengguna"
-                                subjudul="Rincian jumlah pengguna berdasarkan peranan"
-                            >
-                                <div className="divide-y divide-slate-100">
-                                    {Object.entries(userPerRole).map(([role, jumlah]) => (
-                                        <div key={role} className="flex items-center justify-between py-3 first:pt-0 last:pb-0">
-                                            <span className="text-xs font-medium text-slate-600">{roleLabel[role] ?? role}</span>
-                                            <span className="text-sm font-semibold text-slate-900">{jumlah.toLocaleString('id-ID')}</span>
-                                        </div>
-                                    ))}
-                                </div>
-                            </PanelGrafik>
-                        </div>
-
-                        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                            <PanelGrafik
-                                judul="Pendaftaran Pengguna Baru"
-                                subjudul="Pertumbuhan akun terdaftar 6 bulan terakhir"
-                                className="lg:col-span-2"
-                            >
-                                {adaData(userBaruPerBulan) ? <BarChartVertical data={perBulan(userBaruPerBulan)} /> : <Kosong />}
-                            </PanelGrafik>
-
-                            <PanelGrafik
-                                judul="Status Moderasi Komentar"
-                                subjudul="Distribusi status komentar di seluruh platform"
-                            >
-                                {Object.keys(komentarPerStatus).length > 0 ? (
-                                    <BarChartHorizontal
-                                        labelClass="w-24 text-xs"
-                                        data={['approved', 'pending', 'rejected'].map((s) => ({
-                                            label: statusLabel[s],
-                                            value: komentarPerStatus[s] ?? 0,
-                                        }))}
-                                    />
-                                ) : (
-                                    <Kosong />
-                                )}
-                            </PanelGrafik>
-                        </div>
-
-                        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                            <PanelGrafik
-                                judul="Artikel Terpopuler"
-                                subjudul="5 artikel dengan akumulasi pembaca (views) tertinggi"
-                            >
-                                {artikelTerpopuler.length > 0 ? (
-                                    <BarChartHorizontal
-                                        labelClass="w-36 text-xs truncate"
-                                        data={artikelTerpopuler.map((a) => ({ label: a.judul_artikel, value: a.views }))}
-                                    />
-                                ) : (
-                                    <Kosong />
-                                )}
-                            </PanelGrafik>
-
-                            <PanelGrafik
-                                judul="Cerita Fiksi Terpopuler"
-                                subjudul="5 cerita fiksi dengan tingkat pembaca terbanyak"
-                            >
-                                {ceritaTerpopuler.length > 0 ? (
-                                    <BarChartHorizontal
-                                        labelClass="w-36 text-xs truncate"
-                                        data={ceritaTerpopuler.map((c) => ({ label: c.judul_cerita, value: c.views }))}
-                                    />
-                                ) : (
-                                    <Kosong />
-                                )}
-                            </PanelGrafik>
-                        </div>
-
-                        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                            <PanelGrafik
-                                judul="Artikel per Kategori Topik"
-                                subjudul="Sebaran artikel berdasarkan taksonomi kategori"
-                            >
-                                {artikelPerKategori.length > 0 ? (
-                                    <BarChartHorizontal
-                                        labelClass="w-32 text-xs truncate"
-                                        data={artikelPerKategori.map((k) => ({ label: k.nama, value: k.jumlah }))}
-                                    />
-                                ) : (
-                                    <Kosong />
-                                )}
-                            </PanelGrafik>
-
-                            <PanelGrafik
-                                judul="Cerita Fiksi per Genre"
-                                subjudul="Sebaran cerita berdasarkan genre fiksi"
-                            >
-                                {ceritaPerGenre.length > 0 ? (
-                                    <BarChartHorizontal
-                                        labelClass="w-32 text-xs truncate"
-                                        data={ceritaPerGenre.map((g) => ({ label: g.genre, value: g.jumlah }))}
-                                    />
-                                ) : (
-                                    <Kosong />
-                                )}
-                            </PanelGrafik>
-                        </div>
-                    </section>
-
-                </div>
+            <div className="pd-strip">
+                <span>Edisi {tanggal}</span>
+                <span>{totalMenunggu > 0 ? `${totalMenunggu} item menunggu tinjauan` : 'Tidak ada antrean'}</span>
             </div>
-        </AuthenticatedLayout>
+
+            <header className="pd-top">
+                <h1>Dashboard Admin</h1>
+                <div className="pd-sub">Ringkasan konten, pengguna, dan antrean moderasi Pendigi.</div>
+            </header>
+
+            <section className="pd-figs" aria-label="Angka utama">
+                <Angka label="Total artikel" nilai={ringkasan.totalArtikel} catatan="Sudah terbit" />
+                <Angka
+                    label="Menunggu artikel"
+                    nilai={jumlahDi('artikel')}
+                    catatan={jumlahDi('artikel') > 0 ? 'Perlu ditinjau' : 'Antrean kosong'}
+                />
+                <Angka
+                    label="Menunggu komentar"
+                    nilai={jumlahDi('komentar')}
+                    catatan={jumlahDi('komentar') > 0 ? 'Perlu ditinjau' : 'Antrean kosong'}
+                />
+                <Angka label="Total user" nilai={ringkasan.totalUser} catatan="Semua peran" />
+            </section>
+
+            <div className="pd-cols">
+                <section className="pd-g2">
+                    <Panel judul="Artikel terbit per bulan" keterangan="6 bulan terakhir">
+                        {adaData(artikelPerBulan) ? <BarChartVertical data={perBulan(artikelPerBulan)} /> : <Kosong />}
+                    </Panel>
+
+                    <Panel judul="Pendaftar baru per bulan" keterangan="6 bulan terakhir" c="var(--teal)">
+                        {adaData(userBaruPerBulan) ? <BarChartVertical data={perBulan(userBaruPerBulan)} /> : <Kosong />}
+                    </Panel>
+
+                    <Panel judul="Artikel terpopuler" keterangan="Berdasarkan jumlah views">
+                        {artikelTerpopuler.length > 0 ? (
+                            <DaftarPopuler
+                                data={artikelTerpopuler.map((a) => ({
+                                    judul: a.judul_artikel,
+                                    views: a.views,
+                                    href: route('artikel.show', a.artikel_id),
+                                }))}
+                            />
+                        ) : (
+                            <Kosong />
+                        )}
+                    </Panel>
+
+                    <Panel judul="Cerita terpopuler" keterangan="Berdasarkan jumlah views" c="var(--navy)">
+                        {ceritaTerpopuler.length > 0 ? (
+                            <DaftarPopuler
+                                data={ceritaTerpopuler.map((c) => ({
+                                    judul: c.judul_cerita,
+                                    views: c.views,
+                                    href: route('cerita.show', c.cerita_id),
+                                }))}
+                            />
+                        ) : (
+                            <Kosong />
+                        )}
+                    </Panel>
+
+                    <Panel judul="Komentar per status" keterangan="Seluruh komentar">
+                        {Object.keys(komentarPerStatus).length > 0 ? (
+                            <BarChartHorizontal
+                                data={statusKomentar.map((s) => ({
+                                    label: s.label,
+                                    value: komentarPerStatus[s.kunci] ?? 0,
+                                    warna: s.warna,
+                                }))}
+                            />
+                        ) : (
+                            <Kosong />
+                        )}
+                    </Panel>
+
+                    <Panel judul="Artikel terbit per kategori" keterangan="Jumlah artikel">
+                        {artikelPerKategori.length > 0 ? (
+                            <BarChartHorizontal data={artikelPerKategori.map((k) => ({ label: k.nama, value: k.jumlah }))} />
+                        ) : (
+                            <Kosong />
+                        )}
+                    </Panel>
+
+                    <Panel judul="Cerita terbit per genre" keterangan="Jumlah cerita" c="var(--navy)">
+                        {ceritaPerGenre.length > 0 ? (
+                            <BarChartHorizontal data={ceritaPerGenre.map((g) => ({ label: g.genre, value: g.jumlah }))} />
+                        ) : (
+                            <Kosong />
+                        )}
+                    </Panel>
+
+                    <Panel judul="User per role" keterangan="Semua akun terdaftar" c="var(--navy)">
+                        {Object.keys(userPerRole).length > 0 ? (
+                            <BarChartHorizontal
+                                data={Object.entries(userPerRole)
+                                    .sort((a, b) => b[1] - a[1])
+                                    .map(([role, jumlah]) => ({ label: roleLabel[role] ?? role, value: jumlah }))}
+                            />
+                        ) : (
+                            <Kosong />
+                        )}
+                    </Panel>
+                </section>
+
+                <aside>
+                    <div className="pd-act">
+                        <b>{totalMenunggu > 0 ? `${totalMenunggu} item menunggu tinjauan` : 'Antrean kosong'}</b>
+                        {totalMenunggu > 0
+                            ? menunggu.map((a) => `${a.jumlah} ${a.satuan}`).join(', ')
+                            : 'Tidak ada yang perlu ditinjau saat ini.'}
+                        {pertama && (
+                            <>
+                                <br />
+                                <Link href={pertama.href}>Tinjau {pertama.satuan}</Link>
+                            </>
+                        )}
+                    </div>
+
+                    <div className="pd-grp">
+                        <h3>Moderasi</h3>
+                        <Link href={route('admin.moderasi.artikel')}>
+                            Artikel{jumlahDi('artikel') > 0 && <span>{jumlahDi('artikel')}</span>}
+                        </Link>
+                        <Link href={route('admin.moderasi.komentar')}>
+                            Komentar{jumlahDi('komentar') > 0 && <span>{jumlahDi('komentar')}</span>}
+                        </Link>
+                        <Link href={route('admin.moderasi.cerita')}>
+                            Cerita{jumlahDi('cerita') > 0 && <span>{jumlahDi('cerita')}</span>}
+                        </Link>
+                        <Link href={route('admin.moderasi.bab')}>
+                            Bab{jumlahDi('bab') > 0 && <span>{jumlahDi('bab')}</span>}
+                        </Link>
+                    </div>
+
+                    <div className="pd-grp">
+                        <h3>Kelola</h3>
+                        <Link href={route('admin.kategori.index')}>Kategori</Link>
+                        <Link href={route('admin.users.index')}>User</Link>
+                        <Link href={route('admin.banner.index')}>Banner</Link>
+                    </div>
+
+                    <div className="pd-grp">
+                        <h3>Tinjau</h3>
+                        <Link href={route('admin.pengajuan.index')}>
+                            Pengajuan Publisher
+                            {jumlahDi('pengajuan publisher') > 0 && <span>{jumlahDi('pengajuan publisher')}</span>}
+                        </Link>
+                    </div>
+                </aside>
+            </div>
+        </PendigiLayout>
     );
 }

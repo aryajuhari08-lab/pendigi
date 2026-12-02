@@ -1,6 +1,6 @@
 import Avatar from '@/Components/Avatar';
-import { ACCENT, BORDER_SOFT, Button, clipPanel, Notice } from '@/Components/PendigiUI';
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { JudulHalaman } from '@/Components/Redaksi';
+import PendigiLayout from '@/Layouts/PendigiLayout';
 import { PageProps } from '@/types';
 import { Head, router, usePage } from '@inertiajs/react';
 import { ChangeEvent, useRef, useState } from 'react';
@@ -10,10 +10,10 @@ import PengajuanPublisherForm, { PengajuanTerakhir } from './Partials/PengajuanP
 import UpdatePasswordForm from './Partials/UpdatePasswordForm';
 import UpdateProfileInformationForm from './Partials/UpdateProfileInformationForm';
 
-const ROLE_BADGE: Record<string, { bg: string; text: string; label: string }> = {
-    admin: { bg: '#f0d9ee', text: '#7a1f8a', label: 'ADMIN' },
-    publisher: { bg: '#d9e6f5', text: '#1f4e8a', label: 'PUBLISHER' },
-    reader: { bg: '#e5e7eb', text: '#4b5563', label: 'READER' },
+const ROLE_TAG: Record<string, { kelas: string; label: string }> = {
+    admin: { kelas: 'no', label: 'Admin' },
+    publisher: { kelas: 'biru', label: 'Publisher' },
+    reader: { kelas: '', label: 'Reader' },
 };
 
 export default function Edit({
@@ -25,10 +25,8 @@ export default function Edit({
     status?: string;
     pengajuan: PengajuanTerakhir | null;
 }>) {
-    const page = usePage();
-    const user = page.props.auth.user;
-    const flash = (page.props as unknown as { flash?: { success?: string; error?: string } }).flash;
-    const badge = ROLE_BADGE[user.role] ?? ROLE_BADGE.reader;
+    const user = usePage().props.auth.user;
+    const tag = ROLE_TAG[user.role] ?? ROLE_TAG.reader;
 
     const inputFoto = useRef<HTMLInputElement>(null);
     const [fileFoto, setFileFoto] = useState<File | null>(null);
@@ -77,78 +75,68 @@ export default function Edit({
     };
 
     return (
-        <AuthenticatedLayout
-            header={
-                <h2 className="font-mono text-lg font-bold tracking-widest" style={{ color: ACCENT }}>
-                    PROFIL AKUN
-                </h2>
-            }
-        >
+        <PendigiLayout>
             <Head title="Profil" />
 
-            <div className="py-10">
-                <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4">
-                    {flash?.success && <Notice tone="success">{flash.success}</Notice>}
-                    {flash?.error && <Notice tone="error">{flash.error}</Notice>}
+            <JudulHalaman judul="Profil Akun" sub="Atur identitas, foto, dan keamanan akunmu." />
 
-                    {/* Ringkasan akun + foto profil */}
-                    <div
-                        className="flex flex-col items-center gap-5 bg-white p-6 shadow-sm sm:flex-row"
-                        style={{ ...clipPanel, border: `1px solid ${BORDER_SOFT}` }}
-                    >
-                        <Avatar nama={user.nama_lengkap} foto={user.foto_profil} size={96} />
-                        <div className="min-w-0 text-center sm:text-left">
-                            <p className="truncate text-xl font-semibold text-gray-800">{user.nama_lengkap}</p>
-                            <p className="truncate text-sm text-gray-500">{user.email}</p>
-                            <span
-                                className="mt-2 inline-block px-2 py-0.5 font-mono text-[10px] tracking-wider"
-                                style={{ backgroundColor: badge.bg, color: badge.text }}
-                            >
-                                {badge.label}
-                            </span>
-
-                            <div className="mt-4 flex flex-wrap justify-center gap-3 sm:justify-start">
-                                <Button type="button" variant="ghost" onClick={() => inputFoto.current?.click()}>
-                                    {user.foto_profil ? 'GANTI FOTO' : 'TAMBAH FOTO'}
-                                </Button>
-                                {user.foto_profil && (
-                                    <Button type="button" variant="ghost" onClick={hapusFoto}>
-                                        HAPUS FOTO
-                                    </Button>
-                                )}
-                            </div>
-                            {!fileFoto && fotoError && (
-                                <p className="mt-2 font-mono text-[11px]" style={{ color: ACCENT }}>
-                                    {fotoError}
-                                </p>
-                            )}
-                            <input
-                                ref={inputFoto}
-                                type="file"
-                                accept="image/jpeg,image/png,image/webp"
-                                onChange={pilihFoto}
-                                className="hidden"
-                            />
-                        </div>
-                    </div>
-
-                    <CropFotoModal
-                        file={fileFoto}
-                        onClose={() => {
-                            setFileFoto(null);
-                            setFotoError(undefined);
-                        }}
-                        onSave={simpanFoto}
-                        processing={mengunggah}
-                        error={fotoError}
-                    />
-
+            <div className="pd-cols aside-dulu">
+                <section style={{ minWidth: 0 }}>
                     <UpdateProfileInformationForm mustVerifyEmail={mustVerifyEmail} status={status} />
                     <PengajuanPublisherForm pengajuan={pengajuan} />
                     <UpdatePasswordForm />
                     <DeleteUserForm />
-                </div>
+                </section>
+
+                <aside>
+                    {/* Ringkasan akun dan foto profil */}
+                    <div className="pd-profil">
+                        <div style={{ display: 'flex', justifyContent: 'center' }}>
+                            <Avatar nama={user.nama_lengkap} foto={user.foto_profil} size={96} />
+                        </div>
+                        <p className="nama">{user.nama_lengkap}</p>
+                        <p className="surel">{user.email}</p>
+                        <span className={`pd-tag ${tag.kelas}`}>{tag.label}</span>
+                        {user.kode_id && (
+                            <p className="surel" style={{ marginTop: 12 }}>
+                                ID {tag.label}:{' '}
+                                <strong style={{ color: 'var(--ink, #1d1a1c)', letterSpacing: '0.04em', userSelect: 'all' }}>{user.kode_id}</strong>
+                                <br />
+                                <small>Login bisa memakai ID atau email</small>
+                            </p>
+                        )}
+
+                        <div className="tombol">
+                            <button type="button" className="pd-btn" onClick={() => inputFoto.current?.click()}>
+                                {user.foto_profil ? 'Ganti foto' : 'Tambah foto'}
+                            </button>
+                            {user.foto_profil && (
+                                <button type="button" className="pd-btn no" onClick={hapusFoto}>
+                                    Hapus foto
+                                </button>
+                            )}
+                        </div>
+
+                        {!fileFoto && fotoError && (
+                            <p className="pd-galat" style={{ marginTop: 10 }}>
+                                {fotoError}
+                            </p>
+                        )}
+                        <input ref={inputFoto} type="file" accept="image/jpeg,image/png,image/webp" onChange={pilihFoto} className="hidden" />
+                    </div>
+                </aside>
             </div>
-        </AuthenticatedLayout>
+
+            <CropFotoModal
+                file={fileFoto}
+                onClose={() => {
+                    setFileFoto(null);
+                    setFotoError(undefined);
+                }}
+                onSave={simpanFoto}
+                processing={mengunggah}
+                error={fotoError}
+            />
+        </PendigiLayout>
     );
 }

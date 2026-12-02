@@ -5,6 +5,7 @@ namespace App\Notifications;
 use App\Models\Artikel;
 use App\Models\Bab;
 use App\Models\Cerita;
+use App\Models\Komentar;
 use App\Models\PengajuanPublisher;
 use Illuminate\Notifications\Notification;
 
@@ -16,7 +17,7 @@ use Illuminate\Notifications\Notification;
 class KeputusanModerasi extends Notification
 {
     public function __construct(
-        public string $jenis, // artikel | cerita | bab | pengajuan
+        public string $jenis, // artikel | cerita | bab | komentar | pengajuan
         public bool $disetujui,
         public string $judul,
         public ?string $catatan,
@@ -62,13 +63,29 @@ class KeputusanModerasi extends Notification
         );
     }
 
+    public static function komentar(Komentar $komentar, bool $disetujui): self
+    {
+        if ($komentar->bab_id) {
+            $bab = $komentar->bab;
+            $judul = "{$bab->cerita->judul_cerita} · Bab {$bab->nomor_bab}";
+            $url = route('cerita.baca', [$bab->cerita_id, $bab->bab_id], false);
+        } else {
+            $judul = $komentar->artikel->judul_artikel;
+            $url = route('artikel.show', $komentar->artikel_id, false);
+        }
+
+        return new self('komentar', $disetujui, $judul, null, $url);
+    }
+
     public static function pengajuan(PengajuanPublisher $pengajuan, bool $disetujui): self
     {
         return new self(
             'pengajuan',
             $disetujui,
             'Pengajuan Publisher',
-            $disetujui ? null : $pengajuan->catatan_admin,
+            $disetujui
+                ? "ID Publisher kamu: {$pengajuan->user->kode_id}. Masuk dengan ID ini dan passwordmu."
+                : $pengajuan->catatan_admin,
             $disetujui ? route('dashboard', [], false) : route('profile.edit', [], false),
         );
     }

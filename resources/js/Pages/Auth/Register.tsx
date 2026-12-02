@@ -1,21 +1,7 @@
+import { Medan } from '@/Components/Formulir';
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
-
-const clipPanelSm = { clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))' };
-const ACCENT = '#a8265c';
-const BORDER = '#c9829d';
-
-function FieldLabel({ children }: { children: React.ReactNode }) {
-    return (
-        <label className="mb-1 block font-mono text-[11px] tracking-wider text-gray-500">
-            // {children}
-        </label>
-    );
-}
-
-const inputClass = 'w-full bg-[#faf7f8] px-3 py-2 text-sm text-gray-700 focus:outline-none';
-const inputStyle = { ...clipPanelSm, border: `1px solid ${BORDER}` };
 
 export default function Register() {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -27,19 +13,15 @@ export default function Register() {
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-
-        post(route('register'), {
-            onFinish: () => reset('password', 'password_confirmation'),
-        });
+        post(route('register'), { onFinish: () => reset('password', 'password_confirmation') });
     };
 
     return (
-        <GuestLayout>
-            <Head title="Register" />
+        <GuestLayout judul="Buat akun Pendigi" sub="Gratis. Baca, simpan, dan beri komentar di artikel dan cerita.">
+            <Head title="Daftar" />
 
-            <form onSubmit={submit} className="flex flex-col gap-4">
-                <div>
-                    <FieldLabel>Nama Lengkap</FieldLabel>
+            <form onSubmit={submit} className="pd-formkol">
+                <Medan label="Nama lengkap" htmlFor="nama_lengkap" galat={errors.nama_lengkap}>
                     <input
                         id="nama_lengkap"
                         value={data.nama_lengkap}
@@ -47,16 +29,11 @@ export default function Register() {
                         autoFocus
                         onChange={(e) => setData('nama_lengkap', e.target.value)}
                         required
-                        className={inputClass}
-                        style={inputStyle}
+                        className="pd-input"
                     />
-                    {errors.nama_lengkap && (
-                        <p className="mt-1 font-mono text-[11px]" style={{ color: ACCENT }}>{errors.nama_lengkap}</p>
-                    )}
-                </div>
+                </Medan>
 
-                <div>
-                    <FieldLabel>Email</FieldLabel>
+                <Medan label="Email" htmlFor="email" galat={errors.email}>
                     <input
                         id="email"
                         type="email"
@@ -65,16 +42,11 @@ export default function Register() {
                         placeholder="nama@gmail.com"
                         onChange={(e) => setData('email', e.target.value)}
                         required
-                        className={inputClass}
-                        style={inputStyle}
+                        className="pd-input"
                     />
-                    {errors.email && (
-                        <p className="mt-1 font-mono text-[11px]" style={{ color: ACCENT }}>{errors.email}</p>
-                    )}
-                </div>
+                </Medan>
 
-                <div>
-                    <FieldLabel>Password</FieldLabel>
+                <Medan label="Password" htmlFor="password" galat={errors.password}>
                     <input
                         id="password"
                         type="password"
@@ -82,16 +54,11 @@ export default function Register() {
                         autoComplete="new-password"
                         onChange={(e) => setData('password', e.target.value)}
                         required
-                        className={inputClass}
-                        style={inputStyle}
+                        className="pd-input"
                     />
-                    {errors.password && (
-                        <p className="mt-1 font-mono text-[11px]" style={{ color: ACCENT }}>{errors.password}</p>
-                    )}
-                </div>
+                </Medan>
 
-                <div>
-                    <FieldLabel>Konfirmasi Password</FieldLabel>
+                <Medan label="Konfirmasi password" htmlFor="password_confirmation" galat={errors.password_confirmation}>
                     <input
                         id="password_confirmation"
                         type="password"
@@ -99,35 +66,20 @@ export default function Register() {
                         autoComplete="new-password"
                         onChange={(e) => setData('password_confirmation', e.target.value)}
                         required
-                        className={inputClass}
-                        style={inputStyle}
+                        className="pd-input"
                     />
-                    {errors.password_confirmation && (
-                        <p className="mt-1 font-mono text-[11px]" style={{ color: ACCENT }}>
-                            {errors.password_confirmation}
-                        </p>
-                    )}
-                </div>
+                </Medan>
 
-                <p className="font-mono text-[10px] tracking-wider text-gray-400">
-                    AKUN BARU OTOMATIS JADI READER. INGIN MENULIS? AJUKAN JADI PUBLISHER DARI HALAMAN PROFIL SETELAH LOGIN.
+                <p className="pd-auth-info" style={{ margin: 0 }}>
+                    Akun baru otomatis menjadi Reader. Ingin menulis? Ajukan diri sebagai Publisher dari halaman profil setelah masuk.
                 </p>
 
-                <div className="mt-2 flex items-center justify-between">
-                    <Link
-                        href={route('login')}
-                        className="font-mono text-[11px] tracking-wider text-gray-500 underline hover:text-gray-800"
-                    >
-                        SUDAH PUNYA AKUN?
+                <div className="pd-auth-aksi">
+                    <Link href={route('login')} className="pd-tautan">
+                        Sudah punya akun?
                     </Link>
-
-                    <button
-                        type="submit"
-                        disabled={processing}
-                        className="px-5 py-2 font-mono text-xs tracking-wider text-white transition hover:opacity-90 disabled:opacity-40"
-                        style={{ ...clipPanelSm, backgroundColor: ACCENT }}
-                    >
-                        REGISTER
+                    <button type="submit" disabled={processing} className="pd-btn solid">
+                        Daftar
                     </button>
                 </div>
             </form>

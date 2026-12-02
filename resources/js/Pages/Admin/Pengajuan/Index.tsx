@@ -1,9 +1,6 @@
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { AksiPengajuan, Bar, HalamanAdmin, KotakKosong } from '@/Components/AdminUI';
 import { Head, router } from '@inertiajs/react';
-
-const clipPanel = { clipPath: 'polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px))' };
-const accent = '#a8265c';
-const accentBorder = '#e3c7d2';
+import { CSSProperties } from 'react';
 
 interface PengajuanItem {
     pengajuan_id: number;
@@ -12,23 +9,18 @@ interface PengajuanItem {
     user?: { nama_lengkap: string; email: string };
 }
 
+const warnaPengajuan = { '--c': 'var(--teal)' } as CSSProperties;
+
+// Ubah alamat http(s) di dalam teks menjadi tautan. split() dengan grup penangkap membuat
+// potongan indeks ganjil selalu berupa alamat.
 function linkifyTeks(teks: string) {
-    const urlRegex = /(https?:\/\/[^\s]+)/g;
-    const parts = teks.split(urlRegex);
-    return parts.map((part, i) =>
-        urlRegex.test(part) ? (
-            <a
-                key={i}
-                href={part}
-                target="_blank"
-                rel="noreferrer"
-                className="underline hover:opacity-80"
-                style={{ color: accent }}
-            >
-                {part}
+    return teks.split(/(https?:\/\/[^\s]+)/g).map((bagian, i) =>
+        i % 2 === 1 ? (
+            <a key={i} href={bagian} target="_blank" rel="noreferrer" className="pd-link">
+                {bagian}
             </a>
         ) : (
-            part
+            bagian
         ),
     );
 }
@@ -48,77 +40,46 @@ export default function Index({ pengajuan }: { pengajuan: PengajuanItem[] }) {
     };
 
     return (
-        <AuthenticatedLayout
-            header={
-                <h2 className="text-xl font-semibold leading-tight text-gray-800">
-                    Pengajuan Jadi Publisher
-                </h2>
-            }
-        >
+        <HalamanAdmin judul="Pengajuan Publisher" sub="Reader yang ingin menulis di Pendigi mengajukan diri di sini.">
             <Head title="Pengajuan Publisher" />
 
-            <div className="py-12">
-                <div className="mx-auto max-w-4xl sm:px-6 lg:px-8">
-                    <p className="mb-4 font-mono text-xs tracking-wider text-gray-500">
-                        MENUNGGU PERSETUJUAN ({pengajuan.length})
-                    </p>
+            <Bar kiri={`${pengajuan.length} pengajuan menunggu persetujuan`} />
 
-                    {pengajuan.length === 0 && (
-                        <div
-                            className="bg-white p-8 text-center text-gray-400 shadow"
-                            style={{ ...clipPanel, border: `1px solid ${accentBorder}` }}
-                        >
-                            Tidak ada pengajuan yang menunggu saat ini.
-                        </div>
-                    )}
+            {pengajuan.length === 0 && <KotakKosong teks="Tidak ada pengajuan yang menunggu saat ini." />}
 
-                    <div className="flex flex-col gap-4">
-                        {pengajuan.map((item) => (
-                            <div
-                                key={item.pengajuan_id}
-                                className="bg-white p-5 shadow"
-                                style={{ ...clipPanel, border: `1px solid ${accentBorder}` }}
-                            >
-                                <div className="flex items-start justify-between">
-                                    <div>
-                                        <p className="font-semibold text-gray-800">{item.user?.nama_lengkap}</p>
-                                        <p className="text-xs text-gray-400">{item.user?.email}</p>
-                                    </div>
-                                    <div className="flex gap-2">
-                                        <button
-                                            onClick={() => handleApprove(item.pengajuan_id, item.user?.nama_lengkap ?? '')}
-                                            className="rounded-md border border-green-600 px-3 py-1 text-sm text-green-600 hover:bg-green-50"
-                                        >
-                                            Approve
-                                        </button>
-                                        <button
-                                            onClick={() => handleReject(item.pengajuan_id)}
-                                            className="rounded-md border border-red-600 px-3 py-1 text-sm text-red-600 hover:bg-red-50"
-                                        >
-                                            Reject
-                                        </button>
-                                    </div>
-                                </div>
-                                <p className="mt-3 font-mono text-[10px] tracking-wider text-gray-400">BIO & PENGALAMAN</p>
-                                <p className="mt-1 whitespace-pre-wrap text-sm text-gray-600">
-                                    {linkifyTeks(item.portofolio_teks)}
+            <div className="pd-antrean">
+                {pengajuan.map((item) => (
+                    <article key={item.pengajuan_id} className="pd-item" style={warnaPengajuan}>
+                        <div className="atas">
+                            <div>
+                                <p className="judul" style={{ cursor: 'default' }}>
+                                    {item.user?.nama_lengkap}
                                 </p>
-                                {item.portofolio_file && (
-                                    <a
-                                        href={`/storage/${item.portofolio_file}`}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className="mt-2 inline-block text-xs hover:underline"
-                                        style={{ color: accent }}
-                                    >
-                                        📎 Lihat file lampiran
-                                    </a>
-                                )}
+                                <p className="meta">{item.user?.email}</p>
                             </div>
-                        ))}
-                    </div>
-                </div>
+                            <AksiPengajuan
+                                onApprove={() => handleApprove(item.pengajuan_id, item.user?.nama_lengkap ?? '')}
+                                onReject={() => handleReject(item.pengajuan_id)}
+                            />
+                        </div>
+
+                        <p className="pd-label" style={{ marginTop: 14 }}>
+                            Bio dan pengalaman
+                        </p>
+                        <p style={{ margin: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 14, color: '#4a4447' }}>
+                            {linkifyTeks(item.portofolio_teks)}
+                        </p>
+
+                        {item.portofolio_file && (
+                            <p style={{ margin: '10px 0 0', fontSize: 13 }}>
+                                <a href={`/storage/${item.portofolio_file}`} target="_blank" rel="noreferrer" className="pd-link">
+                                    Lihat file lampiran ↗
+                                </a>
+                            </p>
+                        )}
+                    </article>
+                ))}
             </div>
-        </AuthenticatedLayout>
+        </HalamanAdmin>
     );
 }

@@ -20,16 +20,6 @@ class CeritaController extends Controller
         'Magic Realism', 'Philosophical', 
     ];
 
-    public function index(Request $request): Response
-    {
-        return Inertia::render('Publisher/Cerita/Index', [
-            'cerita' => $request->user()->cerita()
-                ->withCount(['bab as jumlah_bab'])
-                ->latest()
-                ->get(),
-        ]);
-    }
-
     public function create(): Response
     {
         return Inertia::render('Publisher/Cerita/Create', [

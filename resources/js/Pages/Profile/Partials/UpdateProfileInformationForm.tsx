@@ -1,14 +1,8 @@
-import { Button, Field, inputClass, inputStyle, Panel, SavedMark } from '@/Components/PendigiUI';
+import { Medan, PanelForm, Tersimpan } from '@/Components/Formulir';
 import { Link, useForm, usePage } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 
-export default function UpdateProfileInformation({
-    mustVerifyEmail,
-    status,
-}: {
-    mustVerifyEmail: boolean;
-    status?: string;
-}) {
+export default function UpdateProfileInformation({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status?: string }) {
     const user = usePage().props.auth.user;
 
     const { data, setData, patch, errors, processing, recentlySuccessful } = useForm({
@@ -22,21 +16,20 @@ export default function UpdateProfileInformation({
     };
 
     return (
-        <Panel title="INFORMASI PROFIL" description="Perbarui nama dan alamat email akunmu.">
-            <form onSubmit={submit} className="flex flex-col gap-5">
-                <Field label="Nama Lengkap" htmlFor="nama_lengkap" error={errors.nama_lengkap}>
+        <PanelForm judul="Informasi profil" keterangan="Perbarui nama dan alamat email akunmu.">
+            <form onSubmit={submit} className="pd-formkol">
+                <Medan label="Nama lengkap" htmlFor="nama_lengkap" galat={errors.nama_lengkap}>
                     <input
                         id="nama_lengkap"
                         value={data.nama_lengkap}
                         onChange={(e) => setData('nama_lengkap', e.target.value)}
                         required
                         autoComplete="name"
-                        className={inputClass}
-                        style={inputStyle}
+                        className="pd-input"
                     />
-                </Field>
+                </Medan>
 
-                <Field label="Email" htmlFor="email" error={errors.email}>
+                <Medan label="Email" htmlFor="email" galat={errors.email}>
                     <input
                         id="email"
                         type="email"
@@ -44,37 +37,29 @@ export default function UpdateProfileInformation({
                         onChange={(e) => setData('email', e.target.value)}
                         required
                         autoComplete="username"
-                        className={inputClass}
-                        style={inputStyle}
+                        className="pd-input"
                     />
-                </Field>
+                </Medan>
 
                 {mustVerifyEmail && user.email_verified_at === null && (
-                    <div className="text-sm text-gray-600">
+                    <div className="pd-kutip">
                         Alamat email kamu belum terverifikasi.{' '}
-                        <Link
-                            href={route('verification.send')}
-                            method="post"
-                            as="button"
-                            className="underline hover:text-gray-900"
-                        >
+                        <Link href={route('verification.send')} method="post" as="button" className="pd-tautan">
                             Kirim ulang email verifikasi.
                         </Link>
                         {status === 'verification-link-sent' && (
-                            <p className="mt-2 font-medium text-green-700">
-                                Link verifikasi baru sudah dikirim ke emailmu.
-                            </p>
+                            <p style={{ fontWeight: 700, color: 'var(--teal)' }}>Tautan verifikasi baru sudah dikirim ke emailmu.</p>
                         )}
                     </div>
                 )}
 
-                <div className="flex items-center gap-4">
-                    <Button type="submit" disabled={processing}>
-                        SIMPAN
-                    </Button>
-                    <SavedMark show={recentlySuccessful} />
+                <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                    <button type="submit" disabled={processing} className="pd-btn solid" style={{ padding: '8px 20px' }}>
+                        Simpan
+                    </button>
+                    <Tersimpan tampil={recentlySuccessful} />
                 </div>
             </form>
-        </Panel>
+        </PanelForm>
     );
 }

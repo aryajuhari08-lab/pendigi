@@ -24,12 +24,19 @@ class PengajuanController extends Controller
 
     public function approve(PengajuanPublisher $pengajuan): RedirectResponse
     {
+        if ($pengajuan->status !== 'pending') {
+            return back()->with('error', 'Pengajuan ini sudah diputuskan sebelumnya.');
+        }
+
         $pengajuan->update(['status' => 'approved']);
-        $pengajuan->user()->update(['role' => 'publisher']);
 
-        $pengajuan->user->notify(KeputusanModerasi::pengajuan($pengajuan, true));
+        // Lewat model (bukan query langsung) supaya ID Publisher dibuat otomatis
+        $user = $pengajuan->user;
+        $user->update(['role' => 'publisher']);
 
-        return back()->with('success', "{$pengajuan->user->nama_lengkap} sekarang jadi Publisher.");
+        $user->notify(KeputusanModerasi::pengajuan($pengajuan, true));
+
+        return back()->with('success', "{$user->nama_lengkap} sekarang jadi Publisher dengan ID {$user->kode_id}.");
     }
 
     public function reject(Request $request, PengajuanPublisher $pengajuan): RedirectResponse
@@ -37,6 +44,10 @@ class PengajuanController extends Controller
         $request->validate([
             'catatan_admin' => ['nullable', 'string', 'max:500'],
         ]);
+
+        if ($pengajuan->status !== 'pending') {
+            return back()->with('error', 'Pengajuan ini sudah diputuskan sebelumnya.');
+        }
 
         $pengajuan->update([
             'status' => 'rejected',

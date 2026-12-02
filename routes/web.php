@@ -108,7 +108,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
 // Khusus Publisher
 Route::middleware(['auth', 'role:publisher'])->prefix('publisher')->name('publisher.')->group(function () {
-    Route::post('/upload-gambar', [UploadGambarController::class, 'store'])->name('upload.gambar');
+    Route::post('/upload-gambar', [UploadGambarController::class, 'store'])->middleware('throttle:30,1')->name('upload.gambar');
     Route::get('/artikel/buat', [ArtikelController::class, 'create'])->name('artikel.create');
     Route::post('/artikel', [ArtikelController::class, 'store'])->name('artikel.store');
     Route::get('/artikel/{artikel}/edit', [ArtikelController::class, 'edit'])->name('artikel.edit');

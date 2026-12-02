@@ -1,19 +1,14 @@
 import Modal from '@/Components/Modal';
 import { ReactNode } from 'react';
 
-const clipPanelSm = { clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))' };
-const ACCENT = '#a8265c';
-const BORDER = '#c9829d';
-const HIJAU = '#1f7a3f';
-
 // Cuplikan teks polos dari HTML (isi artikel/bab dari CKEditor berupa HTML)
 export const stripHtml = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 
 export function Info({ label, children }: { label: string; children: ReactNode }) {
     return (
-        <div className="min-w-0">
-            <p className="font-mono text-[10px] tracking-wider text-gray-400">// {label}</p>
-            <div className="mt-0.5 break-words text-sm text-gray-700">{children}</div>
+        <div className="pd-info">
+            <div className="l">{label}</div>
+            <div className="v">{children}</div>
         </div>
     );
 }
@@ -21,9 +16,9 @@ export function Info({ label, children }: { label: string; children: ReactNode }
 export function CatatanSebelumnya({ catatan }: { catatan?: string | null }) {
     if (!catatan) return null;
     return (
-        <div className="p-3 text-sm" style={{ ...clipPanelSm, border: `1px solid ${ACCENT}`, color: ACCENT }}>
-            <p className="font-mono text-[10px] tracking-wider">CATATAN PENOLAKAN SEBELUMNYA</p>
-            <p className="mt-1 text-gray-600">{catatan}</p>
+        <div className="pd-catatan">
+            <b>Catatan penolakan sebelumnya</b>
+            <p>{catatan}</p>
         </div>
     );
 }
@@ -57,51 +52,31 @@ export default function DetailModerasi({
     children: ReactNode;
 }) {
     return (
-        <Modal show={show} onClose={onClose} maxWidth="2xl">
-            <div className="flex max-h-[88vh] flex-col">
-                <div className="flex items-start justify-between gap-4 border-b p-5" style={{ borderColor: '#f0dee5' }}>
-                    <div className="min-w-0">
-                        <p className="font-mono text-[11px] font-bold tracking-wider" style={{ color: ACCENT }}>
-                            // DETAIL {jenis.toUpperCase()}
-                        </p>
-                        <h3 className="mt-1 break-words text-lg font-semibold text-gray-800">{judul}</h3>
+        <Modal show={show} onClose={onClose} maxWidth="2xl" redaksi>
+            <div className="pd-dm">
+                <div className="kep">
+                    <div style={{ minWidth: 0 }}>
+                        <p className="jenis">Detail {jenis}</p>
+                        <h3>{judul}</h3>
                     </div>
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        aria-label="Tutup"
-                        className="shrink-0 font-mono text-lg leading-none text-gray-400 hover:text-gray-700"
-                    >
-                        ✕
+                    <button type="button" className="tutup" onClick={onClose} aria-label="Tutup">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                            <path d="M6 6l12 12M18 6L6 18" />
+                        </svg>
                     </button>
                 </div>
 
-                <div className="flex-1 overflow-y-auto p-5">{children}</div>
+                <div className="badan">{children}</div>
 
-                <div className="flex flex-wrap justify-end gap-2 border-t p-4" style={{ borderColor: '#f0dee5' }}>
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        className="px-4 py-1.5 font-mono text-[11px] tracking-wider text-gray-500 transition hover:bg-gray-50"
-                        style={{ ...clipPanelSm, border: `1px solid ${BORDER}` }}
-                    >
-                        TUTUP
+                <div className="kaki">
+                    <button type="button" className="pd-btn" onClick={onClose}>
+                        Tutup
                     </button>
-                    <button
-                        type="button"
-                        onClick={onReject}
-                        className="px-4 py-1.5 font-mono text-[11px] tracking-wider transition hover:bg-[#fbeaef]"
-                        style={{ ...clipPanelSm, border: `1px solid ${ACCENT}`, color: ACCENT }}
-                    >
-                        REJECT
+                    <button type="button" className="pd-btn no" onClick={onReject}>
+                        Tolak
                     </button>
-                    <button
-                        type="button"
-                        onClick={onApprove}
-                        className="px-4 py-1.5 font-mono text-[11px] tracking-wider transition hover:bg-[#eaf6ee]"
-                        style={{ ...clipPanelSm, border: `1px solid ${HIJAU}`, color: HIJAU }}
-                    >
-                        APPROVE
+                    <button type="button" className="pd-btn ok" onClick={onApprove}>
+                        Setujui
                     </button>
                 </div>
             </div>

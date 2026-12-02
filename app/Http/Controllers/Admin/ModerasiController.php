@@ -15,6 +15,17 @@ use Inertia\Response;
 
 class ModerasiController extends Controller
 {
+    /**
+     * Keputusan hanya berlaku untuk item yang masih menunggu. Tanpa ini, request langsung ke route
+     * approve/reject bisa mengubah item yang sudah diputuskan dan mengirim notifikasi ganda.
+     */
+    private function sudahDiputuskan(string $statusSaatIni, string $statusMenunggu): ?RedirectResponse
+    {
+        return $statusSaatIni === $statusMenunggu
+            ? null
+            : back()->with('error', 'Item ini sudah tidak menunggu tinjauan (mungkin sudah diputuskan).');
+    }
+
     public function artikel(): Response
     {
         return Inertia::render('Admin/Moderasi/Artikel', [
@@ -27,6 +38,10 @@ class ModerasiController extends Controller
 
     public function approveArtikel(Artikel $artikel): RedirectResponse
     {
+        if ($tolak = $this->sudahDiputuskan($artikel->status, 'pending_review')) {
+            return $tolak;
+        }
+
         $artikel->update([
             'status' => 'published',
             'tanggal_publikasi' => now(),
@@ -42,6 +57,10 @@ class ModerasiController extends Controller
         $request->validate([
             'catatan_admin' => ['nullable', 'string', 'max:500'],
         ]);
+
+        if ($tolak = $this->sudahDiputuskan($artikel->status, 'pending_review')) {
+            return $tolak;
+        }
 
         $artikel->update([
             'status' => 'rejected',
@@ -91,14 +110,26 @@ class ModerasiController extends Controller
 
     public function approveKomentar(Komentar $komentar): RedirectResponse
     {
+        if ($tolak = $this->sudahDiputuskan($komentar->status, 'pending')) {
+            return $tolak;
+        }
+
         $komentar->update(['status' => 'approved', 'direview_oleh' => auth()->id(), 'direview_pada' => now()]);
+
+        $komentar->penulis?->notify(KeputusanModerasi::komentar($komentar, true));
 
         return back()->with('success', 'Komentar berhasil disetujui.');
     }
 
     public function rejectKomentar(Komentar $komentar): RedirectResponse
     {
+        if ($tolak = $this->sudahDiputuskan($komentar->status, 'pending')) {
+            return $tolak;
+        }
+
         $komentar->update(['status' => 'rejected', 'direview_oleh' => auth()->id(), 'direview_pada' => now()]);
+
+        $komentar->penulis?->notify(KeputusanModerasi::komentar($komentar, false));
 
         return back()->with('success', 'Komentar ditolak dan disembunyikan.');
     }
@@ -115,6 +146,10 @@ class ModerasiController extends Controller
 
     public function approveCerita(Cerita $cerita): RedirectResponse
     {
+        if ($tolak = $this->sudahDiputuskan($cerita->status, 'pending_review')) {
+            return $tolak;
+        }
+
         $cerita->update(['status' => 'published']);
 
         $cerita->penulis?->notify(KeputusanModerasi::cerita($cerita, true));
@@ -127,6 +162,10 @@ class ModerasiController extends Controller
         $request->validate([
             'catatan_admin' => ['nullable', 'string', 'max:500'],
         ]);
+
+        if ($tolak = $this->sudahDiputuskan($cerita->status, 'pending_review')) {
+            return $tolak;
+        }
 
         $cerita->update([
             'status' => 'rejected',
@@ -150,6 +189,10 @@ class ModerasiController extends Controller
 
     public function approveBab(Bab $bab): RedirectResponse
     {
+        if ($tolak = $this->sudahDiputuskan($bab->status, 'pending_review')) {
+            return $tolak;
+        }
+
         $bab->update(['status' => 'published']);
 
         $bab->cerita->penulis?->notify(KeputusanModerasi::bab($bab, true));
@@ -162,6 +205,10 @@ class ModerasiController extends Controller
         $request->validate([
             'catatan_admin' => ['nullable', 'string', 'max:500'],
         ]);
+
+        if ($tolak = $this->sudahDiputuskan($bab->status, 'pending_review')) {
+            return $tolak;
+        }
 
         $bab->update([
             'status' => 'rejected',

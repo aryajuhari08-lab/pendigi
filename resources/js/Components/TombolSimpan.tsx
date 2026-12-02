@@ -1,6 +1,5 @@
+import { IkonBookmark } from '@/Components/Ikon';
 import { router } from '@inertiajs/react';
-
-const ACCENT = '#a8265c';
 
 // Tombol simpan/lepas bookmark. Tamu yang menekannya diarahkan ke halaman login.
 export default function TombolSimpan({
@@ -24,11 +23,11 @@ export default function TombolSimpan({
             type="button"
             onClick={klik}
             aria-pressed={sudahBookmark}
-            title={!isLoggedIn ? 'Login untuk menyimpan' : sudahBookmark ? 'Lepas dari Tersimpan' : 'Simpan ke Pustaka Saya'}
-            className="flex items-center gap-1 font-mono text-xs"
-            style={{ color: sudahBookmark ? ACCENT : '#6b7280' }}
+            title={!isLoggedIn ? 'Masuk untuk menyimpan' : sudahBookmark ? 'Lepas dari Tersimpan' : 'Simpan ke Pustaka Saya'}
+            className={`pd-btn${sudahBookmark ? ' solid' : ''}`}
         >
-            {sudahBookmark ? '◆ TERSIMPAN' : '◇ SIMPAN'}
+            <IkonBookmark terisi={sudahBookmark} />
+            {sudahBookmark ? 'Tersimpan' : 'Simpan'}
         </button>
     );
 }

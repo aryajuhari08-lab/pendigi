@@ -1,4 +1,4 @@
-import { Button, Field, inputClass, inputStyle, Panel } from '@/Components/PendigiUI';
+import { Medan, PanelForm } from '@/Components/Formulir';
 import Modal from '@/Components/Modal';
 import { useForm } from '@inertiajs/react';
 import { FormEventHandler, useRef, useState } from 'react';
@@ -29,25 +29,27 @@ export default function DeleteUserForm() {
     };
 
     return (
-        <Panel
-            title="HAPUS AKUN"
-            description="Setelah akun dihapus, semua data dan tulisan milikmu ikut terhapus permanen dan tidak bisa dikembalikan."
+        <PanelForm
+            judul="Hapus akun"
+            keterangan="Setelah akun dihapus, semua data dan tulisan milikmu ikut terhapus permanen dan tidak bisa dikembalikan."
+            bahaya
         >
-            <Button variant="danger" onClick={() => setConfirming(true)}>
-                HAPUS AKUN SAYA
-            </Button>
+            <button type="button" className="pd-btn solid" onClick={() => setConfirming(true)}>
+                Hapus akun saya
+            </button>
 
-            <Modal show={confirming} onClose={closeModal} maxWidth="md">
-                <form onSubmit={deleteUser} className="p-6">
-                    <h2 className="font-mono text-sm font-bold tracking-wider" style={{ color: '#a8265c' }}>
-                        // YAKIN HAPUS AKUN?
-                    </h2>
-                    <p className="mt-2 text-sm text-gray-600">
-                        Semua data akunmu akan dihapus permanen. Masukkan password untuk mengonfirmasi.
-                    </p>
+            <Modal show={confirming} onClose={closeModal} maxWidth="md" redaksi>
+                <form onSubmit={deleteUser} className="pd-dm">
+                    <div className="kep">
+                        <div style={{ minWidth: 0 }}>
+                            <p className="jenis">Tindakan permanen</p>
+                            <h3>Yakin hapus akun?</h3>
+                        </div>
+                    </div>
 
-                    <div className="mt-5">
-                        <Field label="Password" htmlFor="hapus_password" error={errors.password}>
+                    <div className="badan">
+                        <p style={{ margin: '0 0 16px', color: '#4a4447' }}>Semua data akunmu akan dihapus permanen. Masukkan password untuk mengonfirmasi.</p>
+                        <Medan label="Password" htmlFor="hapus_password" galat={errors.password}>
                             <input
                                 id="hapus_password"
                                 ref={passwordInput}
@@ -55,22 +57,21 @@ export default function DeleteUserForm() {
                                 value={data.password}
                                 onChange={(e) => setData('password', e.target.value)}
                                 autoFocus
-                                className={inputClass}
-                                style={inputStyle}
+                                className="pd-input"
                             />
-                        </Field>
+                        </Medan>
                     </div>
 
-                    <div className="mt-6 flex justify-end gap-3">
-                        <Button type="button" variant="ghost" onClick={closeModal}>
-                            BATAL
-                        </Button>
-                        <Button type="submit" variant="danger" disabled={processing}>
-                            HAPUS AKUN
-                        </Button>
+                    <div className="kaki">
+                        <button type="button" className="pd-btn" onClick={closeModal}>
+                            Batal
+                        </button>
+                        <button type="submit" disabled={processing} className="pd-btn solid">
+                            Hapus akun
+                        </button>
                     </div>
                 </form>
             </Modal>
-        </Panel>
+        </PanelForm>
     );
 }

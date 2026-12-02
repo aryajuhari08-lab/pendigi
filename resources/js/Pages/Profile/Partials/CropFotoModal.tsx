@@ -1,9 +1,9 @@
 import Modal from '@/Components/Modal';
-import { ACCENT, Button } from '@/Components/PendigiUI';
 import { KeyboardEvent, PointerEvent, useEffect, useRef, useState } from 'react';
 
 const VIEW = 280; // sisi area potong (px)
 const OUT = 512; // sisi gambar hasil (px)
+const ACCENT = '#a3235a';
 
 interface Pos {
     x: number;
@@ -113,113 +113,116 @@ function CropBody({
     const r = VIEW / 2;
 
     return (
-        <div className="p-6">
-            <h2 className="font-mono text-sm font-bold tracking-wider" style={{ color: ACCENT }}>
-                // ATUR FOTO PROFIL
-            </h2>
-            <p className="mt-1 text-sm text-gray-500">Geser foto dan atur zoom sampai pas di dalam lingkaran.</p>
+        <div className="pd-dm">
+            <div className="kep">
+                <div style={{ minWidth: 0 }}>
+                    <p className="jenis">Foto profil</p>
+                    <h3>Atur foto profil</h3>
+                </div>
+            </div>
 
-            {gagalMuat ? (
-                <p className="mt-6 text-sm" style={{ color: ACCENT }}>
-                    Foto tidak bisa dibuka. Coba pilih file gambar lain.
-                </p>
-            ) : (
-                <>
-                    <div className="mt-5 flex justify-center">
-                        <div
-                            tabIndex={0}
-                            role="application"
-                            aria-label="Area potong foto. Gunakan tombol panah untuk menggeser."
-                            onPointerDown={mulaiGeser}
-                            onPointerMove={geser}
-                            onPointerUp={selesaiGeser}
-                            onPointerCancel={selesaiGeser}
-                            onKeyDown={geserLewatKeyboard}
-                            className="relative cursor-grab overflow-hidden bg-gray-900 outline-offset-2 active:cursor-grabbing"
-                            style={{ width: VIEW, height: VIEW, touchAction: 'none' }}
-                        >
-                            {img && (
-                                <img
-                                    src={src}
-                                    alt=""
-                                    draggable={false}
-                                    style={{
-                                        position: 'absolute',
-                                        left: pos.x,
-                                        top: pos.y,
-                                        width: lebar,
-                                        height: tinggi,
-                                        maxWidth: 'none',
-                                        userSelect: 'none',
-                                        pointerEvents: 'none',
-                                    }}
-                                />
-                            )}
+            <div className="badan">
+                <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>Geser foto dan atur zoom sampai pas di dalam lingkaran.</p>
 
-                            <svg width={VIEW} height={VIEW} className="pointer-events-none absolute inset-0" aria-hidden="true">
-                                <defs>
-                                    <mask id="lubang-crop">
-                                        <rect width={VIEW} height={VIEW} fill="white" />
-                                        <circle cx={r} cy={r} r={r - 1} fill="black" />
-                                    </mask>
-                                    <clipPath id="klip-crop">
-                                        <circle cx={r} cy={r} r={r - 1} />
-                                    </clipPath>
-                                </defs>
-                                <rect width={VIEW} height={VIEW} fill="rgba(20,8,14,0.6)" mask="url(#lubang-crop)" />
-                                {grid && (
-                                    <g clipPath="url(#klip-crop)" stroke="rgba(255,255,255,0.7)" strokeWidth="1">
-                                        <line x1={VIEW / 3} y1="0" x2={VIEW / 3} y2={VIEW} />
-                                        <line x1={(VIEW * 2) / 3} y1="0" x2={(VIEW * 2) / 3} y2={VIEW} />
-                                        <line x1="0" y1={VIEW / 3} x2={VIEW} y2={VIEW / 3} />
-                                        <line x1="0" y1={(VIEW * 2) / 3} x2={VIEW} y2={(VIEW * 2) / 3} />
-                                    </g>
+                {gagalMuat ? (
+                    <p className="pd-galat" style={{ marginTop: 20 }}>
+                        Foto tidak bisa dibuka. Coba pilih file gambar lain.
+                    </p>
+                ) : (
+                    <>
+                        <div className="mt-5 flex justify-center">
+                            <div
+                                tabIndex={0}
+                                role="application"
+                                aria-label="Area potong foto. Gunakan tombol panah untuk menggeser."
+                                onPointerDown={mulaiGeser}
+                                onPointerMove={geser}
+                                onPointerUp={selesaiGeser}
+                                onPointerCancel={selesaiGeser}
+                                onKeyDown={geserLewatKeyboard}
+                                className="relative cursor-grab overflow-hidden bg-gray-900 outline-offset-2 active:cursor-grabbing"
+                                style={{ width: VIEW, height: VIEW, touchAction: 'none' }}
+                            >
+                                {img && (
+                                    <img
+                                        src={src}
+                                        alt=""
+                                        draggable={false}
+                                        style={{
+                                            position: 'absolute',
+                                            left: pos.x,
+                                            top: pos.y,
+                                            width: lebar,
+                                            height: tinggi,
+                                            maxWidth: 'none',
+                                            userSelect: 'none',
+                                            pointerEvents: 'none',
+                                        }}
+                                    />
                                 )}
-                                <circle cx={r} cy={r} r={r - 1} fill="none" stroke="white" strokeWidth="1.5" />
-                            </svg>
+
+                                <svg width={VIEW} height={VIEW} className="pointer-events-none absolute inset-0" aria-hidden="true">
+                                    <defs>
+                                        <mask id="lubang-crop">
+                                            <rect width={VIEW} height={VIEW} fill="white" />
+                                            <circle cx={r} cy={r} r={r - 1} fill="black" />
+                                        </mask>
+                                        <clipPath id="klip-crop">
+                                            <circle cx={r} cy={r} r={r - 1} />
+                                        </clipPath>
+                                    </defs>
+                                    <rect width={VIEW} height={VIEW} fill="rgba(29,26,28,0.6)" mask="url(#lubang-crop)" />
+                                    {grid && (
+                                        <g clipPath="url(#klip-crop)" stroke="rgba(255,255,255,0.7)" strokeWidth="1">
+                                            <line x1={VIEW / 3} y1="0" x2={VIEW / 3} y2={VIEW} />
+                                            <line x1={(VIEW * 2) / 3} y1="0" x2={(VIEW * 2) / 3} y2={VIEW} />
+                                            <line x1="0" y1={VIEW / 3} x2={VIEW} y2={VIEW / 3} />
+                                            <line x1="0" y1={(VIEW * 2) / 3} x2={VIEW} y2={(VIEW * 2) / 3} />
+                                        </g>
+                                    )}
+                                    <circle cx={r} cy={r} r={r - 1} fill="none" stroke="white" strokeWidth="1.5" />
+                                </svg>
+                            </div>
                         </div>
-                    </div>
 
-                    <div className="mx-auto mt-5 flex max-w-[280px] items-center gap-3">
-                        <span className="font-mono text-[10px] tracking-wider text-gray-400">ZOOM</span>
-                        <input
-                            type="range"
-                            min={1}
-                            max={3}
-                            step={0.01}
-                            value={zoom}
-                            onChange={(e) => ubahZoom(parseFloat(e.target.value))}
-                            aria-label="Zoom"
-                            className="flex-1"
-                            style={{ accentColor: ACCENT }}
-                        />
-                    </div>
+                        <div className="mx-auto mt-5 flex max-w-[280px] items-center gap-3">
+                            <label htmlFor="zoom-foto" className="pd-label" style={{ margin: 0 }}>
+                                Zoom
+                            </label>
+                            <input
+                                id="zoom-foto"
+                                type="range"
+                                min={1}
+                                max={3}
+                                step={0.01}
+                                value={zoom}
+                                onChange={(e) => ubahZoom(parseFloat(e.target.value))}
+                                className="flex-1"
+                                style={{ accentColor: ACCENT }}
+                            />
+                        </div>
 
-                    <label className="mx-auto mt-3 flex max-w-[280px] cursor-pointer items-center gap-2 font-mono text-[11px] tracking-wider text-gray-500">
-                        <input
-                            type="checkbox"
-                            checked={grid}
-                            onChange={(e) => setGrid(e.target.checked)}
-                            style={{ accentColor: ACCENT }}
-                        />
-                        TAMPILKAN GRID 3×3
-                    </label>
-                </>
-            )}
+                        <label className="pd-check mx-auto mt-3 max-w-[280px]">
+                            <input type="checkbox" checked={grid} onChange={(e) => setGrid(e.target.checked)} />
+                            Tampilkan grid 3×3
+                        </label>
+                    </>
+                )}
 
-            {error && (
-                <p className="mt-4 font-mono text-[11px]" style={{ color: ACCENT }}>
-                    {error}
-                </p>
-            )}
+                {error && (
+                    <p className="pd-galat" style={{ marginTop: 16 }}>
+                        {error}
+                    </p>
+                )}
+            </div>
 
-            <div className="mt-6 flex justify-end gap-3">
-                <Button type="button" variant="ghost" onClick={onClose} disabled={processing}>
-                    BATAL
-                </Button>
-                <Button type="button" onClick={simpan} disabled={!img || processing}>
-                    {processing ? 'MENGUNGGAH...' : 'SIMPAN FOTO'}
-                </Button>
+            <div className="kaki">
+                <button type="button" className="pd-btn" onClick={onClose} disabled={processing}>
+                    Batal
+                </button>
+                <button type="button" className="pd-btn solid" onClick={simpan} disabled={!img || processing}>
+                    {processing ? 'Mengunggah...' : 'Simpan foto'}
+                </button>
             </div>
         </div>
     );
@@ -239,7 +242,7 @@ export default function CropFotoModal({
     error?: string;
 }) {
     return (
-        <Modal show={file !== null} onClose={processing ? () => {} : onClose} maxWidth="sm">
+        <Modal show={file !== null} onClose={processing ? () => {} : onClose} maxWidth="sm" redaksi>
             {file && (
                 <CropBody
                     key={`${file.name}-${file.size}-${file.lastModified}`}

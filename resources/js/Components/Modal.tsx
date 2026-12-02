@@ -12,11 +12,14 @@ export default function Modal({
     maxWidth = '2xl',
     closeable = true,
     onClose = () => {},
+    redaksi = false,
 }: PropsWithChildren<{
     show: boolean;
     maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
     closeable?: boolean;
     onClose: CallableFunction;
+    /** Tampilan desain baru (redaksi). Bawaan: tampilan lama, supaya modal di halaman lain tidak berubah. */
+    redaksi?: boolean;
 }>) {
     const close = () => {
         if (closeable) {
@@ -48,7 +51,7 @@ export default function Modal({
                     leaveFrom="opacity-100"
                     leaveTo="opacity-0"
                 >
-                    <div className="absolute inset-0 bg-[#3a1a28]/60" />
+                    <div className={`absolute inset-0 ${redaksi ? 'bg-[#1d1a1c]/55' : 'bg-[#3a1a28]/60'}`} />
                 </TransitionChild>
 
                 <TransitionChild
@@ -60,8 +63,12 @@ export default function Modal({
                     leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
                 >
                     <DialogPanel
-                        className={`mb-6 transform overflow-hidden bg-white transition-all sm:mx-auto sm:w-full ${maxWidthClass}`}
-                        style={{ clipPath: 'polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px))', border: '1.5px solid #c9829d' }}
+                        className={`mb-6 transform overflow-hidden transition-all sm:mx-auto sm:w-full ${redaksi ? 'pd-dialog' : 'bg-white'} ${maxWidthClass}`}
+                        style={
+                            redaksi
+                                ? undefined
+                                : { clipPath: 'polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px))', border: '1.5px solid #c9829d' }
+                        }
                     >
                         {children}
                     </DialogPanel>

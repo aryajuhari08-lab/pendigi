@@ -15,7 +15,7 @@ class UserController extends Controller
     public function index(): Response
     {
         return Inertia::render('Admin/Users/Index', [
-            'users' => User::select('user_id', 'nama_lengkap', 'email', 'role', 'foto_profil', 'created_at')
+            'users' => User::select('user_id', 'nama_lengkap', 'email', 'kode_id', 'role', 'foto_profil', 'created_at')
                 ->orderBy('created_at', 'desc')
                 ->get(),
         ]);
@@ -33,7 +33,12 @@ class UserController extends Controller
 
         $user->update(['role' => $request->role]);
 
-        return back()->with('success', 'Role user berhasil diperbarui.');
+        $pesan = 'Role user berhasil diperbarui.';
+        if ($user->role !== 'reader' && $user->kode_id) {
+            $pesan .= " ID masuknya: {$user->kode_id}.";
+        }
+
+        return back()->with('success', $pesan);
     }
 
     public function destroy(Request $request, User $user): RedirectResponse

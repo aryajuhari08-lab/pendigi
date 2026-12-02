@@ -1,8 +1,8 @@
 import Avatar from '@/Components/Avatar';
+import { AksiModerasi, Bar, HalamanAdmin, KotakKosong } from '@/Components/AdminUI';
 import DetailModerasi, { formatTanggal, Info } from '@/Components/DetailModerasi';
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router } from '@inertiajs/react';
-import { useState } from 'react';
+import { CSSProperties, useState } from 'react';
 
 interface KomentarItem {
     komentar_id: number;
@@ -15,17 +15,10 @@ interface KomentarItem {
     induk?: { komentar: string; penulis?: { nama_lengkap: string } } | null;
 }
 
-// Panel bersudut terpotong ala Rhodes Island terminal - konsisten dengan Home.tsx
-const clipPanel = { clipPath: 'polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px))' };
-const clipPanelSm = { clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))' };
-const ACCENT = '#a8265c';
-const BORDER = '#c9829d';
-const cardStyle = { ...clipPanel, border: `1.5px solid ${BORDER}`, boxShadow: '0 8px 20px rgba(120,30,60,0.14)' };
+const warnaKomentar = { '--c': 'var(--ochre)' } as CSSProperties;
 
 const labelTarget = (item: KomentarItem) =>
-    item.bab
-        ? `${item.bab.cerita?.judul_cerita ?? '-'} · Bab ${item.bab.nomor_bab}`
-        : (item.artikel?.judul_artikel ?? '-');
+    item.bab ? `${item.bab.cerita?.judul_cerita ?? '-'} · Bab ${item.bab.nomor_bab}` : (item.artikel?.judul_artikel ?? '-');
 
 export default function Komentar({ komentar }: { komentar: KomentarItem[] }) {
     const [detail, setDetail] = useState<KomentarItem | null>(null);
@@ -41,97 +34,38 @@ export default function Komentar({ komentar }: { komentar: KomentarItem[] }) {
     };
 
     return (
-        <AuthenticatedLayout
-            header={
-                <h2 className="font-mono text-lg font-bold tracking-widest" style={{ color: ACCENT }}>
-                    MODERASI KOMENTAR
-                </h2>
-            }
-        >
+        <HalamanAdmin judul="Moderasi Komentar" sub="Komentar baru tampil di publik setelah disetujui.">
             <Head title="Moderasi Komentar" />
 
-            <div
-                className="min-h-screen py-10"
-                style={{
-                    backgroundColor: '#ede3e6',
-                    backgroundImage:
-                        'linear-gradient(#ddc2cb 1px, transparent 1px), linear-gradient(90deg, #ddc2cb 1px, transparent 1px)',
-                    backgroundSize: '24px 24px',
-                }}
-            >
-                <div className="mx-auto max-w-4xl px-4">
-                    <div className="mb-4 flex items-center justify-between gap-4">
-                        <p className="font-mono text-xs tracking-wider text-gray-500">
-                            <span style={{ color: ACCENT }}>// </span>
-                            KOMENTAR MENUNGGU PERSETUJUAN ({komentar.length})
-                        </p>
-                        <Link
-                            href={route('admin.moderasi.komentar.riwayat')}
-                            className="font-mono text-[11px] tracking-wider hover:underline"
-                            style={{ color: ACCENT }}
-                        >
-                            LIHAT RIWAYAT →
-                        </Link>
-                    </div>
+            <Bar
+                kiri={`${komentar.length} komentar menunggu persetujuan`}
+                kanan={<Link href={route('admin.moderasi.komentar.riwayat')}>Lihat riwayat</Link>}
+            />
 
-                    {komentar.length === 0 && (
-                        <div className="bg-white p-10 text-center font-mono text-xs text-gray-400" style={cardStyle}>
-                            TIDAK ADA KOMENTAR YANG MENUNGGU MODERASI SAAT INI
-                        </div>
-                    )}
+            {komentar.length === 0 && <KotakKosong teks="Tidak ada komentar yang menunggu moderasi saat ini." />}
 
-                    <div className="flex flex-col gap-4">
-                        {komentar.map((item) => (
-                            <div key={item.komentar_id} className="bg-white p-5" style={cardStyle}>
-                                <div className="flex items-start justify-between gap-4">
-                                    <div className="min-w-0">
-                                        <p className="font-mono text-[11px] tracking-wider text-gray-400">
-                                            <Avatar
-                                                nama={item.penulis?.nama_lengkap ?? '?'}
-                                                foto={item.penulis?.foto_profil}
-                                                size={24}
-                                                className="mr-2 align-middle"
-                                            />
-                                            {(item.penulis?.nama_lengkap ?? '-').toUpperCase()}{' '}
-                                            {item.bab ? 'PADA BAB' : 'PADA ARTIKEL'}{' '}
-                                            <span style={{ color: ACCENT }}>{labelTarget(item)}</span>
-                                            {item.parent_id && <span className="ml-2 bg-gray-100 px-1.5 py-0.5 text-[10px]">BALASAN</span>}
-                                        </p>
-                                        <button
-                                            onClick={() => setDetail(item)}
-                                            className="mt-2 line-clamp-3 text-left text-sm text-gray-800 hover:underline"
-                                        >
-                                            {item.komentar}
-                                        </button>
-                                    </div>
-                                    <div className="flex shrink-0 flex-wrap justify-end gap-2">
-                                        <button
-                                            onClick={() => setDetail(item)}
-                                            className="px-3 py-1 font-mono text-[11px] tracking-wider text-gray-600 transition hover:bg-gray-50"
-                                            style={{ ...clipPanelSm, border: `1px solid ${BORDER}` }}
-                                        >
-                                            DETAIL
-                                        </button>
-                                        <button
-                                            onClick={() => handleApprove(item.komentar_id)}
-                                            className="px-3 py-1 font-mono text-[11px] tracking-wider transition hover:bg-[#eaf6ee]"
-                                            style={{ ...clipPanelSm, border: '1px solid #1f7a3f', color: '#1f7a3f' }}
-                                        >
-                                            APPROVE
-                                        </button>
-                                        <button
-                                            onClick={() => handleReject(item.komentar_id)}
-                                            className="px-3 py-1 font-mono text-[11px] tracking-wider transition hover:bg-[#fbeaef]"
-                                            style={{ ...clipPanelSm, border: `1px solid ${ACCENT}`, color: ACCENT }}
-                                        >
-                                            REJECT
-                                        </button>
-                                    </div>
-                                </div>
+            <div className="pd-antrean">
+                {komentar.map((item) => (
+                    <article key={item.komentar_id} className="pd-item" style={warnaKomentar}>
+                        <div className="atas">
+                            <div>
+                                <p className="meta" style={{ marginTop: 0 }}>
+                                    <Avatar nama={item.penulis?.nama_lengkap ?? '?'} foto={item.penulis?.foto_profil} size={22} className="mr-2 align-middle" />
+                                    <b>{item.penulis?.nama_lengkap ?? '-'}</b> {item.bab ? 'pada bab' : 'pada artikel'} <b>{labelTarget(item)}</b>
+                                    {item.parent_id && <span className="pd-tag" style={{ marginLeft: 8 }}>Balasan</span>}
+                                </p>
+                                <button type="button" className="judul" style={{ marginTop: 8, fontSize: 15, fontWeight: 600 }} onClick={() => setDetail(item)}>
+                                    <span className="ringkas" style={{ margin: 0, color: 'inherit' }}>{item.komentar}</span>
+                                </button>
                             </div>
-                        ))}
-                    </div>
-                </div>
+                            <AksiModerasi
+                                onDetail={() => setDetail(item)}
+                                onApprove={() => handleApprove(item.komentar_id)}
+                                onReject={() => handleReject(item.komentar_id)}
+                            />
+                        </div>
+                    </article>
+                ))}
             </div>
 
             {detail && (
@@ -145,15 +79,15 @@ export default function Komentar({ komentar }: { komentar: KomentarItem[] }) {
                 >
                     <div className="flex flex-col gap-4">
                         <div className="grid grid-cols-2 gap-4">
-                            <Info label="PENGIRIM">
+                            <Info label="Pengirim">
                                 <span className="flex items-center gap-2">
                                     <Avatar nama={detail.penulis?.nama_lengkap ?? '?'} foto={detail.penulis?.foto_profil} size={22} />
                                     {detail.penulis?.nama_lengkap ?? '-'}
                                 </span>
                             </Info>
-                            <Info label="DIKIRIM">{formatTanggal(detail.create_at)}</Info>
-                            <Info label={detail.bab ? 'PADA BAB' : 'PADA ARTIKEL'}>{labelTarget(detail)}</Info>
-                            <Info label="HALAMAN">
+                            <Info label="Dikirim">{formatTanggal(detail.create_at)}</Info>
+                            <Info label={detail.bab ? 'Pada bab' : 'Pada artikel'}>{labelTarget(detail)}</Info>
+                            <Info label="Halaman">
                                 <a
                                     href={
                                         detail.bab
@@ -164,8 +98,7 @@ export default function Komentar({ komentar }: { komentar: KomentarItem[] }) {
                                     }
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="underline"
-                                    style={{ color: ACCENT }}
+                                    className="pd-link"
                                 >
                                     Buka di tab baru ↗
                                 </a>
@@ -173,22 +106,20 @@ export default function Komentar({ komentar }: { komentar: KomentarItem[] }) {
                         </div>
 
                         {detail.induk && (
-                            <div className="bg-[#faf7f8] p-3 text-sm" style={{ ...clipPanelSm, border: `1px dashed ${BORDER}` }}>
-                                <p className="font-mono text-[10px] tracking-wider text-gray-400">
-                                    MEMBALAS KOMENTAR {(detail.induk.penulis?.nama_lengkap ?? '-').toUpperCase()}
-                                </p>
-                                <p className="mt-1 whitespace-pre-wrap text-gray-600">{detail.induk.komentar}</p>
+                            <div className="pd-kutip">
+                                <div className="l">Membalas komentar {detail.induk.penulis?.nama_lengkap ?? '-'}</div>
+                                <p>{detail.induk.komentar}</p>
                             </div>
                         )}
 
-                        <div className="border-t pt-4" style={{ borderColor: '#f0dee5' }}>
-                            <Info label="ISI KOMENTAR LENGKAP">
-                                <p className="whitespace-pre-wrap text-base text-gray-800">{detail.komentar}</p>
+                        <div className="pd-pisah">
+                            <Info label="Isi komentar lengkap">
+                                <p style={{ whiteSpace: 'pre-wrap', margin: 0, fontSize: 15 }}>{detail.komentar}</p>
                             </Info>
                         </div>
                     </div>
                 </DetailModerasi>
             )}
-        </AuthenticatedLayout>
+        </HalamanAdmin>
     );
 }

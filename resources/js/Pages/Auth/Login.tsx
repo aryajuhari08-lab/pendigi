@@ -1,19 +1,9 @@
-import Checkbox from '@/Components/Checkbox';
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import PrimaryButton from '@/Components/PrimaryButton';
-import TextInput from '@/Components/TextInput';
+import { Medan } from '@/Components/Formulir';
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 
-export default function Login({
-    status,
-    canResetPassword,
-}: {
-    status?: string;
-    canResetPassword: boolean;
-}) {
+export default function Login({ status, canResetPassword }: { status?: string; canResetPassword: boolean }) {
     const { data, setData, post, processing, errors, reset } = useForm({
         email: '',
         password: '',
@@ -22,89 +12,71 @@ export default function Login({
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-
-        post(route('login'), {
-            onFinish: () => reset('password'),
-        });
+        post(route('login'), { onFinish: () => reset('password') });
     };
 
     return (
-        <GuestLayout>
-            <Head title="Log in" />
+        <GuestLayout judul="Masuk ke Pendigi" sub="Lanjutkan membaca dan menulis.">
+            <Head title="Masuk" />
 
             {status && (
-                <div className="mb-4 text-sm font-medium text-green-600">
+                <div className="pd-flash" role="status">
                     {status}
                 </div>
             )}
 
-            <form onSubmit={submit}>
-                <div>
-                    <InputLabel htmlFor="email" value="Email" />
-
-                    <TextInput
+            <form onSubmit={submit} className="pd-formkol">
+                <Medan label="Email atau ID" htmlFor="email" galat={errors.email}>
+                    <input
                         id="email"
-                        type="email"
+                        type="text"
                         name="email"
                         value={data.email}
-                        className="mt-1 block w-full"
                         autoComplete="username"
-                        isFocused={true}
+                        placeholder="Email, atau ID untuk Admin/Publisher"
+                        autoFocus
                         onChange={(e) => setData('email', e.target.value)}
+                        className="pd-input"
                     />
+                </Medan>
 
-                    <InputError message={errors.email} className="mt-2" />
-                </div>
-
-                <div className="mt-4">
-                    <InputLabel htmlFor="password" value="Password" />
-
-                    <TextInput
+                <Medan label="Password" htmlFor="password" galat={errors.password}>
+                    <input
                         id="password"
                         type="password"
                         name="password"
                         value={data.password}
-                        className="mt-1 block w-full"
                         autoComplete="current-password"
                         onChange={(e) => setData('password', e.target.value)}
+                        className="pd-input"
                     />
+                </Medan>
 
-                    <InputError message={errors.password} className="mt-2" />
-                </div>
+                <label className="pd-check">
+                    <input type="checkbox" name="remember" checked={data.remember} onChange={(e) => setData('remember', e.target.checked)} />
+                    Ingat saya
+                </label>
 
-                <div className="mt-4 block">
-                    <label className="flex items-center">
-                        <Checkbox
-                            name="remember"
-                            checked={data.remember}
-                            onChange={(e) =>
-                                setData(
-                                    'remember',
-                                    (e.target.checked || false) as false,
-                                )
-                            }
-                        />
-                        <span className="ms-2 text-sm text-gray-600">
-                            Remember me
-                        </span>
-                    </label>
-                </div>
-
-                <div className="mt-4 flex items-center justify-end">
-                    {canResetPassword && (
-                        <Link
-                            href={route('password.request')}
-                            className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                        >
-                            Forgot your password?
+                <div className="pd-auth-aksi">
+                    {canResetPassword ? (
+                        <Link href={route('password.request')} className="pd-tautan">
+                            Lupa password?
                         </Link>
+                    ) : (
+                        <span />
                     )}
-
-                    <PrimaryButton className="ms-4" disabled={processing}>
-                        Log in
-                    </PrimaryButton>
+                    <button type="submit" disabled={processing} className="pd-btn solid">
+                        Masuk
+                    </button>
                 </div>
             </form>
+
+            <p className="pd-auth-info">
+                Belum punya akun?{' '}
+                <Link href={route('register')} className="pd-link">
+                    Daftar
+                </Link>
+            </p>
         </GuestLayout>
     );
 }

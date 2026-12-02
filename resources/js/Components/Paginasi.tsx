@@ -1,4 +1,3 @@
-import { ACCENT, BORDER_SOFT, clipPanelSm } from '@/Components/PendigiUI';
 import { Link, usePage } from '@inertiajs/react';
 
 // Bagian dari objek paginator Laravel yang dipakai di sini
@@ -41,30 +40,23 @@ export default function Paginasi({ paginasi, satuan }: { paginasi: DataPaginasi;
 
     const { current_page: aktif, last_page: terakhir } = paginasi;
 
-    const gaya = (aktifTombol: boolean) => ({
-        ...clipPanelSm,
-        border: `1px solid ${BORDER_SOFT}`,
-        backgroundColor: aktifTombol ? ACCENT : '#fff',
-        color: aktifTombol ? '#fff' : ACCENT,
-    });
-
     return (
-        <nav aria-label={`Halaman ${satuan.toLowerCase()}`} className="mt-8 flex flex-col items-center gap-3">
+        <nav aria-label={`Halaman ${satuan.toLowerCase()}`} className="pd-pagi">
             {terakhir > 1 && (
-                <div className="flex flex-wrap items-center justify-center gap-1.5 font-mono text-xs">
+                <div className="no">
                     {aktif > 1 ? (
-                        <Link href={alamat(aktif - 1)} className="px-3 py-1.5 transition hover:opacity-80" style={gaya(false)}>
+                        <Link href={alamat(aktif - 1)} className="pd-btn kecil" aria-label="Halaman sebelumnya">
                             ←
                         </Link>
                     ) : (
-                        <span className="px-3 py-1.5 opacity-30" style={gaya(false)}>
+                        <span className="pd-btn kecil mati" aria-hidden="true">
                             ←
                         </span>
                     )}
 
                     {nomorTampil(aktif, terakhir).map((n, i) =>
                         n === '…' ? (
-                            <span key={`titik-${i}`} className="px-1 text-gray-300">
+                            <span key={`titik-${i}`} className="titik">
                                 …
                             </span>
                         ) : (
@@ -73,8 +65,7 @@ export default function Paginasi({ paginasi, satuan }: { paginasi: DataPaginasi;
                                 href={alamat(n)}
                                 aria-label={`Halaman ${n}`}
                                 aria-current={n === aktif ? 'page' : undefined}
-                                className="min-w-[2rem] px-2.5 py-1.5 text-center transition hover:opacity-80"
-                                style={gaya(n === aktif)}
+                                className={`pd-btn kecil${n === aktif ? ' solid' : ''}`}
                             >
                                 {n}
                             </Link>
@@ -82,19 +73,19 @@ export default function Paginasi({ paginasi, satuan }: { paginasi: DataPaginasi;
                     )}
 
                     {aktif < terakhir ? (
-                        <Link href={alamat(aktif + 1)} className="px-3 py-1.5 transition hover:opacity-80" style={gaya(false)}>
+                        <Link href={alamat(aktif + 1)} className="pd-btn kecil" aria-label="Halaman berikutnya">
                             →
                         </Link>
                     ) : (
-                        <span className="px-3 py-1.5 opacity-30" style={gaya(false)}>
+                        <span className="pd-btn kecil mati" aria-hidden="true">
                             →
                         </span>
                     )}
                 </div>
             )}
 
-            <p className="font-mono text-[10px] tracking-wider text-gray-400">
-                MENAMPILKAN {paginasi.from}–{paginasi.to} DARI {paginasi.total} {satuan.toUpperCase()}
+            <p>
+                Menampilkan {paginasi.from}–{paginasi.to} dari {paginasi.total} {satuan.toLowerCase()}
             </p>
         </nav>
     );

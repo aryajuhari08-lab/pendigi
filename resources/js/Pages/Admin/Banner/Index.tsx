@@ -1,8 +1,7 @@
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import InputError from '@/Components/InputError';
+import { Bar, Galat, HalamanAdmin } from '@/Components/AdminUI';
 import Modal from '@/Components/Modal';
-import { Head, useForm, router } from '@inertiajs/react';
-import { useState } from 'react';
+import { Head, router, useForm } from '@inertiajs/react';
+import { FormEvent, useState } from 'react';
 
 interface BannerData {
     banner_id: number;
@@ -14,15 +13,12 @@ interface BannerData {
     aktif: boolean;
 }
 
-const ACCENT = '#a8265c';
-const BORDER = '#c9829d';
-const clipPanel = { clipPath: 'polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px))' };
-const clipPanelSm = { clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))' };
-
 export default function Index({ banners }: { banners: BannerData[] }) {
     const [editingBanner, setEditingBanner] = useState<BannerData | null>(null);
+    const [galatEdit, setGalatEdit] = useState<Record<string, string>>({});
+    const [sedangSimpan, setSedangSimpan] = useState(false);
 
-    // Form Tambah
+    // Form tambah
     const createForm = useForm({
         judul: '',
         deskripsi: '',
@@ -32,7 +28,7 @@ export default function Index({ banners }: { banners: BannerData[] }) {
         aktif: true,
     });
 
-    // Form Edit
+    // Form edit (state saja; pengiriman lewat router.post dengan _method: put)
     const editForm = useForm({
         judul: '',
         deskripsi: '',
@@ -42,8 +38,7 @@ export default function Index({ banners }: { banners: BannerData[] }) {
         aktif: true,
     });
 
-    // Handle Submit Tambah
-    const handleCreate = (e: React.FormEvent) => {
+    const handleCreate = (e: FormEvent) => {
         e.preventDefault();
         createForm.post(route('admin.banner.store'), {
             forceFormData: true,
@@ -51,9 +46,9 @@ export default function Index({ banners }: { banners: BannerData[] }) {
         });
     };
 
-    // Buka Modal Edit
     const openEditModal = (banner: BannerData) => {
         setEditingBanner(banner);
+        setGalatEdit({});
         editForm.setData({
             judul: banner.judul,
             deskripsi: banner.deskripsi ?? '',
@@ -64,8 +59,7 @@ export default function Index({ banners }: { banners: BannerData[] }) {
         });
     };
 
-    // Handle Submit Edit (Spoofing POST dengan _method: PUT)
-    const handleUpdate = (e: React.FormEvent) => {
+    const handleUpdate = (e: FormEvent) => {
         e.preventDefault();
         if (!editingBanner) return;
 
@@ -83,12 +77,14 @@ export default function Index({ banners }: { banners: BannerData[] }) {
             {
                 forceFormData: true,
                 preserveScroll: true,
+                onStart: () => setSedangSimpan(true),
+                onFinish: () => setSedangSimpan(false),
+                onError: (errors) => setGalatEdit(errors),
                 onSuccess: () => setEditingBanner(null),
-            }
+            },
         );
     };
 
-    // Handle Hapus
     const handleDelete = (bannerId: number) => {
         if (confirm('Apakah kamu yakin ingin menghapus banner ini?')) {
             router.delete(route('admin.banner.destroy', bannerId));
@@ -96,262 +92,274 @@ export default function Index({ banners }: { banners: BannerData[] }) {
     };
 
     return (
-        <AuthenticatedLayout
-            header={<h2 className="font-mono text-lg font-bold tracking-widest" style={{ color: ACCENT }}>MANAJEMEN BANNER</h2>}
-        >
+        <HalamanAdmin judul="Manajemen Banner" sub="Atur banner yang tampil di halaman depan Pendigi.">
             <Head title="Manajemen Banner" />
 
-            <div className="min-h-screen py-8" style={{ backgroundColor: '#ede3e6' }}>
-                <div className="mx-auto max-w-7xl px-4 flex flex-col gap-8">
-                    
-                    {/* FORM TAMBAH BANNER */}
-                    <div className="bg-white p-6" style={{ ...clipPanel, border: `1.5px solid ${BORDER}` }}>
-                        <h3 className="font-mono text-sm font-bold tracking-wider mb-4" style={{ color: ACCENT }}>
-                            // TAMBAH BANNER BARU
-                        </h3>
-                        <form onSubmit={handleCreate} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label className="block font-mono text-xs text-gray-600 mb-1">Judul Banner *</label>
-                                <input
-                                    type="text"
-                                    value={createForm.data.judul}
-                                    onChange={(e) => createForm.setData('judul', e.target.value)}
-                                    className="w-full bg-[#faf7f8] px-3 py-2 text-sm border focus:outline-none"
-                                    style={{ ...clipPanelSm, borderColor: BORDER }}
-                                    required
-                                />
-                                <InputError message={createForm.errors.judul} className="mt-1" />
-                            </div>
+            {/* Tambah banner */}
+            <form onSubmit={handleCreate} className="pd-panel" style={{ marginBottom: 24 }}>
+                <div className="pd-kick" />
+                <h2>Tambah banner baru</h2>
+                <div className="pd-hint">Isian bertanda bintang wajib diisi.</div>
 
-                            <div>
-                                <label className="block font-mono text-xs text-gray-600 mb-1">Link URL (Opsional)</label>
-                                <input
-                                    type="url"
-                                    value={createForm.data.link_url}
-                                    onChange={(e) => createForm.setData('link_url', e.target.value)}
-                                    placeholder="https://..."
-                                    className="w-full bg-[#faf7f8] px-3 py-2 text-sm border focus:outline-none"
-                                    style={{ ...clipPanelSm, borderColor: BORDER }}
-                                />
-                            </div>
-
-                            <div className="md:col-span-2">
-                                <label className="block font-mono text-xs text-gray-600 mb-1">Deskripsi Banner (Opsional)</label>
-                                <textarea
-                                    rows={2}
-                                    value={createForm.data.deskripsi}
-                                    onChange={(e) => createForm.setData('deskripsi', e.target.value)}
-                                    className="w-full bg-[#faf7f8] px-3 py-2 text-sm border focus:outline-none"
-                                    style={{ ...clipPanelSm, borderColor: BORDER }}
-                                />
-                            </div>
-
-                            <div>
-                                <label className="block font-mono text-xs text-gray-600 mb-1">Gambar Banner *</label>
-                                <input
-                                    type="file"
-                                    accept="image/*"
-                                    onChange={(e) => createForm.setData('gambar', e.target.files?.[0] ?? null)}
-                                    className="w-full text-xs font-mono"
-                                    required
-                                />
-                                <InputError message={createForm.errors.gambar} className="mt-1" />
-                            </div>
-
-                            <div className="flex items-center gap-4">
-                                <div>
-                                    <label className="block font-mono text-xs text-gray-600 mb-1">Urutan</label>
-                                    <input
-                                        type="number"
-                                        value={createForm.data.urutan}
-                                        onChange={(e) => createForm.setData('urutan', parseInt(e.target.value) || 0)}
-                                        className="w-24 bg-[#faf7f8] px-3 py-2 text-sm border focus:outline-none"
-                                        style={{ ...clipPanelSm, borderColor: BORDER }}
-                                    />
-                                </div>
-                                <label className="flex items-center gap-2 mt-5 font-mono text-xs text-gray-700 cursor-pointer">
-                                    <input
-                                        type="checkbox"
-                                        checked={createForm.data.aktif}
-                                        onChange={(e) => createForm.setData('aktif', e.target.checked)}
-                                    />
-                                    Aktifkan Banner
-                                </label>
-                            </div>
-
-                            <div className="md:col-span-2 flex justify-end">
-                                <button
-                                    type="submit"
-                                    disabled={createForm.processing}
-                                    className="px-5 py-2 font-mono text-xs tracking-wider text-white"
-                                    style={{ ...clipPanelSm, backgroundColor: ACCENT }}
-                                >
-                                    SIMPAN BANNER
-                                </button>
-                            </div>
-                        </form>
+                <div className="pd-form">
+                    <div>
+                        <label className="pd-label" htmlFor="banner-judul">
+                            Judul banner *
+                        </label>
+                        <input
+                            id="banner-judul"
+                            type="text"
+                            value={createForm.data.judul}
+                            onChange={(e) => createForm.setData('judul', e.target.value)}
+                            className="pd-input"
+                            required
+                        />
+                        <Galat pesan={createForm.errors.judul} />
                     </div>
 
-                    {/* TABEL MANAJEMEN BANNER */}
-                    <div className="bg-white p-6" style={{ ...clipPanel, border: `1.5px solid ${BORDER}` }}>
-                        <h3 className="font-mono text-sm font-bold tracking-wider mb-4" style={{ color: ACCENT }}>
-                            // DAFTAR BANNER
-                        </h3>
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left font-mono text-xs border-collapse">
-                                <thead>
-                                    <tr className="border-b" style={{ borderColor: BORDER }}>
-                                        <th className="p-2">GAMBAR</th>
-                                        <th className="p-2">JUDUL & DESKRIPSI</th>
-                                        <th className="p-2">LINK</th>
-                                        <th className="p-2">URUTAN</th>
-                                        <th className="p-2">STATUS</th>
-                                        <th className="p-2 text-right">AKSI</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {banners.map((b) => (
-                                        <tr key={b.banner_id} className="border-b" style={{ borderColor: '#f0dee5' }}>
-                                            <td className="p-2">
-                                                <img src={`/storage/${b.gambar}`} alt={b.judul} className="h-12 w-20 object-cover" />
-                                            </td>
-                                            <td className="p-2">
-                                                <div className="font-bold text-gray-800">{b.judul}</div>
-                                                <div className="text-gray-500 text-[11px] line-clamp-1">{b.deskripsi || '-'}</div>
-                                            </td>
-                                            <td className="p-2 text-gray-500 max-w-xs truncate">{b.link_url || '-'}</td>
-                                            <td className="p-2">{b.urutan}</td>
-                                            <td className="p-2">
-                                                <span className={`px-2 py-0.5 text-[10px] ${b.aktif ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
-                                                    {b.aktif ? 'AKTIF' : 'NON-AKTIF'}
-                                                </span>
-                                            </td>
-                                            <td className="p-2 text-right">
-                                                <div className="flex justify-end gap-2">
-                                                    <button
-                                                        onClick={() => openEditModal(b)}
-                                                        className="px-3 py-1 bg-amber-500 text-white text-[11px]"
-                                                        style={clipPanelSm}
-                                                    >
-                                                        EDIT
-                                                    </button>
-                                                    <button
-                                                        onClick={() => handleDelete(b.banner_id)}
-                                                        className="px-3 py-1 bg-red-600 text-white text-[11px]"
-                                                        style={clipPanelSm}
-                                                    >
-                                                        HAPUS
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                    {banners.length === 0 && (
-                                        <tr>
-                                            <td colSpan={6} className="p-4 text-center text-gray-400">Belum ada banner.</td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </table>
+                    <div>
+                        <label className="pd-label" htmlFor="banner-link">
+                            Link URL (opsional)
+                        </label>
+                        <input
+                            id="banner-link"
+                            type="url"
+                            value={createForm.data.link_url}
+                            onChange={(e) => createForm.setData('link_url', e.target.value)}
+                            placeholder="https://..."
+                            className="pd-input"
+                        />
+                        <Galat pesan={createForm.errors.link_url} />
+                    </div>
+
+                    <div className="penuh">
+                        <label className="pd-label" htmlFor="banner-deskripsi">
+                            Deskripsi banner (opsional)
+                        </label>
+                        <textarea
+                            id="banner-deskripsi"
+                            rows={2}
+                            value={createForm.data.deskripsi}
+                            onChange={(e) => createForm.setData('deskripsi', e.target.value)}
+                            className="pd-input"
+                        />
+                        <Galat pesan={createForm.errors.deskripsi} />
+                    </div>
+
+                    <div>
+                        <label className="pd-label" htmlFor="banner-gambar">
+                            Gambar banner *
+                        </label>
+                        <input
+                            id="banner-gambar"
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => createForm.setData('gambar', e.target.files?.[0] ?? null)}
+                            className="pd-input"
+                            required
+                        />
+                        <Galat pesan={createForm.errors.gambar} />
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'flex-end', gap: 20 }}>
+                        <div>
+                            <label className="pd-label" htmlFor="banner-urutan">
+                                Urutan
+                            </label>
+                            <input
+                                id="banner-urutan"
+                                type="number"
+                                value={createForm.data.urutan}
+                                onChange={(e) => createForm.setData('urutan', parseInt(e.target.value) || 0)}
+                                className="pd-input"
+                                style={{ width: 96 }}
+                            />
                         </div>
+                        <label className="pd-check" style={{ paddingBottom: 9 }}>
+                            <input
+                                type="checkbox"
+                                checked={createForm.data.aktif}
+                                onChange={(e) => createForm.setData('aktif', e.target.checked)}
+                            />
+                            Aktifkan banner
+                        </label>
                     </div>
 
+                    <div className="penuh" style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                        <button type="submit" disabled={createForm.processing} className="pd-btn solid" style={{ padding: '9px 22px' }}>
+                            Simpan banner
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <Bar kiri={`${banners.length} banner`} />
+
+            {/* Daftar banner */}
+            <div className="pd-panel rapat">
+                <div className="pd-tabel-bungkus">
+                    <table className="pd-tabel">
+                        <thead>
+                            <tr>
+                                <th>Gambar</th>
+                                <th>Judul dan deskripsi</th>
+                                <th>Link</th>
+                                <th>Urutan</th>
+                                <th>Status</th>
+                                <th className="kanan">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {banners.map((b) => (
+                                <tr key={b.banner_id}>
+                                    <td>
+                                        <img src={`/storage/${b.gambar}`} alt={b.judul} className="pd-thumb" />
+                                    </td>
+                                    <td style={{ maxWidth: 260 }}>
+                                        <div style={{ fontWeight: 700 }}>{b.judul}</div>
+                                        <div className="redup potong" style={{ fontSize: 13 }}>
+                                            {b.deskripsi || '-'}
+                                        </div>
+                                    </td>
+                                    <td className="redup potong">{b.link_url || '-'}</td>
+                                    <td>{b.urutan}</td>
+                                    <td>
+                                        <span className={`pd-tag ${b.aktif ? 'ok' : ''}`}>{b.aktif ? 'Aktif' : 'Nonaktif'}</span>
+                                    </td>
+                                    <td>
+                                        <div className="sel-aksi">
+                                            <button type="button" className="pd-btn kecil" onClick={() => openEditModal(b)}>
+                                                Edit
+                                            </button>
+                                            <button type="button" className="pd-btn kecil no" onClick={() => handleDelete(b.banner_id)}>
+                                                Hapus
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))}
+                            {banners.length === 0 && (
+                                <tr>
+                                    <td colSpan={6} className="redup" style={{ textAlign: 'center', padding: 28 }}>
+                                        Belum ada banner.
+                                    </td>
+                                </tr>
+                            )}
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
-            {/* MODAL EDIT BANNER */}
-            <Modal show={!!editingBanner} onClose={() => setEditingBanner(null)} maxWidth="lg">
-                <form onSubmit={handleUpdate} className="p-6 font-mono">
-                    <h3 className="text-sm font-bold tracking-wider mb-4" style={{ color: ACCENT }}>
-                        // EDIT BANNER #{editingBanner?.banner_id}
-                    </h3>
-                    <div className="flex flex-col gap-4">
-                        <div>
-                            <label className="block text-xs text-gray-600 mb-1">Judul Banner *</label>
-                            <input
-                                type="text"
-                                value={editForm.data.judul}
-                                onChange={(e) => editForm.setData('judul', e.target.value)}
-                                className="w-full bg-[#faf7f8] px-3 py-2 text-sm border focus:outline-none"
-                                style={{ ...clipPanelSm, borderColor: BORDER }}
-                                required
-                            />
+            {/* Dialog edit banner */}
+            <Modal show={!!editingBanner} onClose={() => setEditingBanner(null)} maxWidth="lg" redaksi>
+                <form onSubmit={handleUpdate} className="pd-dm">
+                    <div className="kep">
+                        <div style={{ minWidth: 0 }}>
+                            <p className="jenis">Edit banner</p>
+                            <h3>{editingBanner?.judul}</h3>
                         </div>
+                        <button type="button" className="tutup" onClick={() => setEditingBanner(null)} aria-label="Tutup">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                                <path d="M6 6l12 12M18 6L6 18" />
+                            </svg>
+                        </button>
+                    </div>
 
-                        <div>
-                            <label className="block text-xs text-gray-600 mb-1">Deskripsi Banner</label>
-                            <textarea
-                                rows={2}
-                                value={editForm.data.deskripsi}
-                                onChange={(e) => editForm.setData('deskripsi', e.target.value)}
-                                className="w-full bg-[#faf7f8] px-3 py-2 text-sm border focus:outline-none"
-                                style={{ ...clipPanelSm, borderColor: BORDER }}
-                            />
-                        </div>
-
-                        <div>
-                            <label className="block text-xs text-gray-600 mb-1">Link URL</label>
-                            <input
-                                type="url"
-                                value={editForm.data.link_url}
-                                onChange={(e) => editForm.setData('link_url', e.target.value)}
-                                className="w-full bg-[#faf7f8] px-3 py-2 text-sm border focus:outline-none"
-                                style={{ ...clipPanelSm, borderColor: BORDER }}
-                            />
-                        </div>
-
-                        <div>
-                            <label className="block text-xs text-gray-600 mb-1">Ganti Gambar (Biarkan kosong jika tidak diubah)</label>
-                            <input
-                                type="file"
-                                accept="image/*"
-                                onChange={(e) => editForm.setData('gambar', e.target.files?.[0] ?? null)}
-                                className="w-full text-xs font-mono"
-                            />
-                        </div>
-
-                        <div className="flex items-center gap-4">
+                    <div className="badan">
+                        <div className="flex flex-col gap-4">
                             <div>
-                                <label className="block text-xs text-gray-600 mb-1">Urutan</label>
+                                <label className="pd-label" htmlFor="edit-judul">
+                                    Judul banner *
+                                </label>
                                 <input
-                                    type="number"
-                                    value={editForm.data.urutan}
-                                    onChange={(e) => editForm.setData('urutan', parseInt(e.target.value) || 0)}
-                                    className="w-24 bg-[#faf7f8] px-3 py-2 text-sm border focus:outline-none"
-                                    style={{ ...clipPanelSm, borderColor: BORDER }}
+                                    id="edit-judul"
+                                    type="text"
+                                    value={editForm.data.judul}
+                                    onChange={(e) => editForm.setData('judul', e.target.value)}
+                                    className="pd-input"
+                                    required
                                 />
+                                <Galat pesan={galatEdit.judul} />
                             </div>
-                            <label className="flex items-center gap-2 mt-5 text-xs text-gray-700 cursor-pointer">
-                                <input
-                                    type="checkbox"
-                                    checked={editForm.data.aktif}
-                                    onChange={(e) => editForm.setData('aktif', e.target.checked)}
+
+                            <div>
+                                <label className="pd-label" htmlFor="edit-deskripsi">
+                                    Deskripsi banner
+                                </label>
+                                <textarea
+                                    id="edit-deskripsi"
+                                    rows={2}
+                                    value={editForm.data.deskripsi}
+                                    onChange={(e) => editForm.setData('deskripsi', e.target.value)}
+                                    className="pd-input"
                                 />
-                                Aktifkan Banner
-                            </label>
+                                <Galat pesan={galatEdit.deskripsi} />
+                            </div>
+
+                            <div>
+                                <label className="pd-label" htmlFor="edit-link">
+                                    Link URL
+                                </label>
+                                <input
+                                    id="edit-link"
+                                    type="url"
+                                    value={editForm.data.link_url}
+                                    onChange={(e) => editForm.setData('link_url', e.target.value)}
+                                    className="pd-input"
+                                />
+                                <Galat pesan={galatEdit.link_url} />
+                            </div>
+
+                            <div>
+                                <label className="pd-label" htmlFor="edit-gambar">
+                                    Ganti gambar (kosongkan jika tidak diubah)
+                                </label>
+                                <input
+                                    id="edit-gambar"
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={(e) => editForm.setData('gambar', e.target.files?.[0] ?? null)}
+                                    className="pd-input"
+                                />
+                                <Galat pesan={galatEdit.gambar} />
+                            </div>
+
+                            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 20 }}>
+                                <div>
+                                    <label className="pd-label" htmlFor="edit-urutan">
+                                        Urutan
+                                    </label>
+                                    <input
+                                        id="edit-urutan"
+                                        type="number"
+                                        value={editForm.data.urutan}
+                                        onChange={(e) => editForm.setData('urutan', parseInt(e.target.value) || 0)}
+                                        className="pd-input"
+                                        style={{ width: 96 }}
+                                    />
+                                </div>
+                                <label className="pd-check" style={{ paddingBottom: 9 }}>
+                                    <input
+                                        type="checkbox"
+                                        checked={editForm.data.aktif}
+                                        onChange={(e) => editForm.setData('aktif', e.target.checked)}
+                                    />
+                                    Aktifkan banner
+                                </label>
+                            </div>
                         </div>
                     </div>
 
-                    <div className="mt-6 flex justify-end gap-2">
-                        <button
-                            type="button"
-                            onClick={() => setEditingBanner(null)}
-                            className="px-4 py-2 text-xs border text-gray-600"
-                            style={clipPanelSm}
-                        >
-                            BATAL
+                    <div className="kaki">
+                        <button type="button" className="pd-btn" onClick={() => setEditingBanner(null)}>
+                            Batal
                         </button>
-                        <button
-                            type="submit"
-                            disabled={editForm.processing}
-                            className="px-4 py-2 text-xs text-white"
-                            style={{ ...clipPanelSm, backgroundColor: ACCENT }}
-                        >
-                            SIMPAN PERUBAHAN
+                        <button type="submit" disabled={sedangSimpan} className="pd-btn solid">
+                            Simpan perubahan
                         </button>
                     </div>
                 </form>
             </Modal>
-        </AuthenticatedLayout>
+        </HalamanAdmin>
     );
 }

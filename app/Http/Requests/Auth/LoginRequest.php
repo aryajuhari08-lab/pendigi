@@ -28,7 +28,7 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'string', 'email'],
+            'email' => ['required', 'string'], // berisi email, atau ID untuk Admin/Publisher
             'password' => ['required', 'string'],
         ];
     }
@@ -42,11 +42,29 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        $masukan = trim((string) $this->input('email'));
+        $lewatEmail = str_contains($masukan, '@');
+        $kata = (string) $this->input('password');
+
+        $kredensial = $lewatEmail
+            ? ['email' => strtolower($masukan), 'password' => $kata]
+            : ['kode_id' => strtoupper($masukan), 'password' => $kata];
+
+        if (! Auth::attempt($kredensial, $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
+            ]);
+        }
+
+        // Admin/Publisher yang sudah punya ID harus masuk memakai ID, bukan email
+        if ($lewatEmail && Auth::user()->wajibMasukDenganId()) {
+            Auth::logout();
+            RateLimiter::hit($this->throttleKey());
+
+            throw ValidationException::withMessages([
+                'email' => 'Admin dan Publisher masuk memakai ID (misalnya PUB-0001), bukan email.',
             ]);
         }
 

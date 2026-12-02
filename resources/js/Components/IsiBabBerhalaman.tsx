@@ -1,4 +1,3 @@
-import { ACCENT, BORDER_SOFT, Button, clipPanel, clipPanelSm } from '@/Components/PendigiUI';
 import { bagiBlok, ekstrakBlok, hitungKata } from '@/utils/bagiHalaman';
 import { embedVideo } from '@/utils/embedVideo';
 import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
@@ -80,11 +79,7 @@ export default function IsiBabBerhalaman({
     // Tiap pindah halaman: catat di alamat (tanpa menyentuh state Inertia) dan gulir ke awal isi
     useEffect(() => {
         if (banyak) {
-            window.history.replaceState(
-                window.history.state,
-                '',
-                `${window.location.pathname}${window.location.search}#hal-${idx + 1}`,
-            );
+            window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}#hal-${idx + 1}`);
         }
         if (pertama.current) {
             pertama.current = false;
@@ -112,40 +107,25 @@ export default function IsiBabBerhalaman({
 
     return (
         <>
-            <div
-                ref={topRef}
-                className="mt-4 scroll-mt-4 bg-white p-6 shadow-sm sm:p-10"
-                style={{ ...clipPanel, border: `1px solid ${BORDER_SOFT}` }}
-            >
+            <div ref={topRef} className="pd-bab">
                 {kepala}
 
                 {/* Bilah info baca */}
-                <div
-                    className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t pt-4 font-mono text-[11px] tracking-wider text-gray-400"
-                    style={{ borderColor: '#f0dee5' }}
-                >
+                <div className="bilah">
                     <span>
-                        ≈ {menit} MENIT BACA · {totalKata.toLocaleString('id-ID')} KATA
+                        Sekitar {menit} menit baca · {totalKata.toLocaleString('id-ID')} kata
                     </span>
-                    <div className="flex items-center gap-1">
-                        <span className="mr-1">HURUF</span>
-                        <button
-                            type="button"
-                            onClick={() => ubahUkuran(ukuran - 1)}
-                            disabled={ukuran === 0}
-                            aria-label="Perkecil huruf"
-                            className="h-7 w-7 transition hover:bg-[#faf7f8] disabled:opacity-30"
-                            style={{ ...clipPanelSm, border: `1px solid ${BORDER_SOFT}`, color: ACCENT }}
-                        >
+                    <div className="ukuran">
+                        <span>Huruf</span>
+                        <button type="button" className="pd-btn kecil" onClick={() => ubahUkuran(ukuran - 1)} disabled={ukuran === 0} aria-label="Perkecil huruf">
                             A−
                         </button>
                         <button
                             type="button"
+                            className="pd-btn kecil"
                             onClick={() => ubahUkuran(ukuran + 1)}
                             disabled={ukuran === SKALA_HURUF.length - 1}
                             aria-label="Perbesar huruf"
-                            className="h-7 w-7 transition hover:bg-[#faf7f8] disabled:opacity-30"
-                            style={{ ...clipPanelSm, border: `1px solid ${BORDER_SOFT}`, color: ACCENT }}
                         >
                             A+
                         </button>
@@ -153,43 +133,30 @@ export default function IsiBabBerhalaman({
                 </div>
 
                 {banyak && (
-                    <div className="mt-3 flex items-center gap-3">
-                        <div className="h-1 flex-1 bg-[#f3e8ec]">
-                            <div
-                                className="h-1 transition-all duration-300"
-                                style={{ width: `${((idx + 1) / halaman.length) * 100}%`, backgroundColor: ACCENT }}
-                            />
+                    <div className="pd-progres">
+                        <div className="jalur">
+                            <div className="isi" style={{ width: `${((idx + 1) / halaman.length) * 100}%` }} />
                         </div>
-                        <span className="font-mono text-[11px] tracking-wider text-gray-500">
-                            HALAMAN {idx + 1} / {halaman.length}
+                        <span>
+                            Halaman {idx + 1} / {halaman.length}
                         </span>
                     </div>
                 )}
 
-                <div
-                    className="prose-pendigi mt-6 text-gray-700"
-                    style={{ fontSize: `${SKALA_HURUF[ukuran]}rem` }}
-                    dangerouslySetInnerHTML={{ __html: halaman[idx] }}
-                />
+                <div className="prose-pendigi pd-teks" style={{ fontSize: `${SKALA_HURUF[ukuran]}rem` }} dangerouslySetInnerHTML={{ __html: halaman[idx] }} />
 
-                {terakhir && (
-                    <p className="mt-8 text-center font-mono text-[11px] tracking-[0.3em] text-gray-300">— AKHIR BAB —</p>
-                )}
+                {terakhir && <p className="pd-akhir">Akhir bab</p>}
 
                 {banyak && (
-                    <nav
-                        aria-label="Halaman bab"
-                        className="mt-8 flex items-center justify-between gap-3 border-t pt-5"
-                        style={{ borderColor: '#f0dee5' }}
-                    >
-                        <Button type="button" variant="ghost" disabled={idx === 0} onClick={() => setIdx(idx - 1)}>
-                            ← SEBELUMNYA
-                        </Button>
+                    <nav aria-label="Halaman bab" className="pd-halaman-bab">
+                        <button type="button" className="pd-btn" disabled={idx === 0} onClick={() => setIdx(idx - 1)}>
+                            Sebelumnya
+                        </button>
 
-                        <div className="hidden items-center gap-1 sm:flex">
+                        <div className="nomor">
                             {nomorTampil(idx, halaman.length).map((n, i) =>
                                 n === '…' ? (
-                                    <span key={`titik-${i}`} className="px-1 font-mono text-xs text-gray-300">
+                                    <span key={`titik-${i}`} className="titik">
                                         …
                                     </span>
                                 ) : (
@@ -199,39 +166,25 @@ export default function IsiBabBerhalaman({
                                         onClick={() => setIdx(n)}
                                         aria-label={`Halaman ${n + 1}`}
                                         aria-current={n === idx ? 'page' : undefined}
-                                        className="h-8 w-8 font-mono text-xs transition"
-                                        style={{
-                                            ...clipPanelSm,
-                                            border: `1px solid ${BORDER_SOFT}`,
-                                            backgroundColor: n === idx ? ACCENT : '#fff',
-                                            color: n === idx ? '#fff' : ACCENT,
-                                        }}
+                                        className={`pd-btn kecil${n === idx ? ' solid' : ''}`}
+                                        style={{ minWidth: 34 }}
                                     >
                                         {n + 1}
                                     </button>
                                 ),
                             )}
                         </div>
-                        <span className="font-mono text-[11px] tracking-wider text-gray-500 sm:hidden">
+                        <span className="kecil-info sm:hidden">
                             {idx + 1} / {halaman.length}
                         </span>
 
-                        <Button
-                            type="button"
-                            variant={terakhir ? 'ghost' : 'primary'}
-                            disabled={terakhir}
-                            onClick={() => setIdx(idx + 1)}
-                        >
-                            BERIKUTNYA →
-                        </Button>
+                        <button type="button" className={`pd-btn${terakhir ? '' : ' solid'}`} disabled={terakhir} onClick={() => setIdx(idx + 1)}>
+                            Berikutnya
+                        </button>
                     </nav>
                 )}
 
-                {banyak && (
-                    <p className="mt-3 hidden text-center font-mono text-[10px] tracking-wider text-gray-300 sm:block">
-                        TIPS: TEKAN ← → DI KEYBOARD UNTUK PINDAH HALAMAN
-                    </p>
-                )}
+                {banyak && <p className="pd-tips hidden sm:block">Tips: tekan panah kiri atau kanan di keyboard untuk pindah halaman.</p>}
             </div>
 
             {terakhir && children}
