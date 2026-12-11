@@ -1,4 +1,5 @@
 *.log
+.opencode
 .DS_Store
 .env
 .env.backup
@@ -16,7 +17,7 @@
 /node_modules
 /public/build
 /public/fonts-manifest.dev.json
-/public/hot
+/public/hotss
 /public/storage
 /storage/*.key
 /storage/pail

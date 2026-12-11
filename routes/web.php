@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\PengajuanController;
 use App\Http\Controllers\CeritaController as CeritaPublikController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\PengajuanPublisherController;
 use App\Http\Controllers\Publisher\UploadGambarController;
 use App\Http\Controllers\NotifikasiController;
@@ -20,7 +21,10 @@ use App\Http\Controllers\Admin\ModerasiController;
 use App\Http\Controllers\ArtikelController as ArtikelPublikController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [HomeController::class, 'index'])->name('home');
+// Halaman awal (landing): tamu melihat pengenalan Pendigi, yang sudah masuk langsung diarahkan ke beranda.
+Route::get('/', LandingController::class)->name('landing');
+// Beranda artikel. Nama rute 'home' tetap, jadi semua tautan lama yang memakai route('home') tetap berfungsi.
+Route::get('/beranda', [HomeController::class, 'index'])->name('home');
 
 // Satu route dashboard, tapi tampilannya beda-beda tergantung role (lihat DashboardController)
 Route::get('/dashboard', [DashboardController::class, 'index'])

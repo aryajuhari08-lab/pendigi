@@ -1,5 +1,6 @@
 import Avatar from '@/Components/Avatar';
 import LogoPendigi from '../Components/LogoPendigi';
+import useMuncul from '../utils/useMuncul';
 import Lonceng from '@/Components/Lonceng';
 import { User } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
@@ -59,6 +60,7 @@ function MenuAkun({ user }: { user: User }) {
 // Kerangka halaman desain Redaksi: masthead, menu, isi, dan kaki halaman.
 // Dipakai pengunjung (belum login) maupun user yang login, jadi `user` bisa null.
 export default function PendigiLayout({ children }: PropsWithChildren) {
+    useMuncul();
     const { auth, flash } = usePage().props as unknown as PropsLayout;
     const user = auth.user;
     const staf = user?.role === 'admin' || user?.role === 'publisher';
